@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { flat, fromTemplate, initial, migrate, pageText, replaceTemplate } from '../src/model.ts'
-import { buildSlideFromTemplate, TEMPLATES } from '../src/templates.ts'
+import { buildSlideFromTemplate, mkText, TEMPLATES } from '../src/templates.ts'
 
 test('每个模板都生成独立图层，复杂组件已拆分', () => {
   assert.equal(TEMPLATES.length, 26)
@@ -29,6 +29,16 @@ test('默认页码随页数和顺序变化', () => {
     assert.ok(pageText(n, i + 1, 5).includes('0' + (i + 1) + ' / 05'))
     assert.ok(pageText(n, 6, 9).includes('06 / 09'))
   })
+  const custom = mkText({ autoPage: true, pageFormat: 'cn' })
+  assert.equal(pageText(custom, 2, 7), '第 2 / 7 页')
+  custom.pageFormat = 'p-prefix'
+  assert.equal(pageText(custom, 3, 12), 'P03 / 12')
+  custom.pageFormat = 'slash'
+  assert.equal(pageText(custom, 1, 5), '1 / 5')
+  custom.pageFormat = 'dash-pad'
+  assert.equal(pageText(custom, 4, 8), '04 – 08')
+  custom.pageFormat = 'single-pad'
+  assert.equal(pageText(custom, 9, 9), '09')
 })
 test('保留旧版组合、坐标和文字', () => {
   const s = buildSlideFromTemplate('v6-prism')

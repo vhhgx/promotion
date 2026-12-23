@@ -1,3 +1,4 @@
+export type PageFormat = 'slash-pad' | 'slash' | 'dash-pad' | 'p-prefix' | 'cn' | 'single-pad'
 export interface Highlight {
   word: string
   color: string
@@ -61,6 +62,7 @@ export interface Item {
   highlightColor?: string
   marks?: Highlight[]
   autoPage?: boolean
+  pageFormat?: PageFormat
   imageUrl?: string
   fit?: 'cover' | 'contain'
   framePadding?: number

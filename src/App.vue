@@ -11,6 +11,7 @@ import {
   ImagePlus,
   Shapes,
   Sparkles,
+  Hash,
   Type,
   Keyboard,
   LayoutGrid,
@@ -33,6 +34,7 @@ import {
   assetPicker,
   iconPicker,
   openIconPicker,
+  addPageNumber,
   reload,
   addKind,
   doc,
@@ -315,6 +317,17 @@ onUnmounted(() => {
         >
           <Sparkles />
         </button>
+        <button
+          title="插入自动页码"
+          @click="
+            () => {
+              tools = false
+              addPageNumber()
+            }
+          "
+        >
+          <Hash />
+        </button>
         <button title="添加元素" @click="tools = !tools"><Shapes /><ChevronDown class="small" /></button>
         <div class="popup add-menu" v-if="tools">
           <button
@@ -326,6 +339,16 @@ onUnmounted(() => {
             "
           >
             Lucide 图标
+          </button>
+          <button
+            @click="
+              () => {
+                tools = false
+                addPageNumber()
+              }
+            "
+          >
+            自动页码
           </button>
           <button
             v-for="[k, v] in elements"

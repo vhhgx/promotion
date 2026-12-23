@@ -15,7 +15,7 @@ import {
 import { paletteAt, withBackground, type BackgroundPreset } from './background'
 import { newProject } from './catalog'
 import { fitTransferredText } from './fit'
-import { uid, mkGraphic, mkImage, makeNew, BG_PRESETS } from './templates'
+import { uid, mkGraphic, mkImage, mkText, makeNew, BG_PRESETS } from './templates'
 
 export const message = ref('')
 let timer: number
@@ -82,6 +82,7 @@ export function applyBackground(preset: BackgroundPreset) {
   backgroundPreview.value = undefined
 }
 export const library = ref(false),
+  libraryIntent = ref<'replace' | 'add'>('replace'),
   assetPicker = ref(false),
   iconPicker = ref(false),
   iconTarget = shallowRef<Item>(),
@@ -331,6 +332,72 @@ export function addKind(kind: string) {
 export function pickBackground() {
   backgroundTarget.value = slide.value
   assetPicker.value = true
+}
+watch(library, (open) => {
+  if (!open) libraryIntent.value = 'replace'
+})
+export function openLibrary(intent: 'replace' | 'add' = 'replace') {
+  libraryIntent.value = intent
+  drawer.value = ''
+  library.value = true
+}
+export function addPageNumber() {
+  const preset = BG_PRESETS.find((p) => p.css === slide.value.background)
+  const color = preset && syncTextColors.value ? paletteAt(preset, 80).title : '#3b455e'
+  const n = mkText({
+    name: '自动页码',
+    text: '01 / 05',
+    autoPage: true,
+    pageFormat: 'slash-pad',
+    fontFamily: 'JBMono',
+    fontSize: 28,
+    fontWeight: 700,
+    letterSpacing: 0.5,
+    lineHeight: 1.2,
+    textAlign: 'right',
+    color,
+    x: 916,
+    y: 74,
+    w: 204,
+  })
+  add(n)
+  toast('已插入自动页码，顺序与总页数会自动更新')
+}
+export function syncPageNumberToAll(source: Item) {
+  const template = clone(source)
+  template.autoPage = true
+  template.floating = false
+  template.grow = false
+  for (const [idx, s] of slides.value.entries()) {
+    if (idx === index.value) continue
+    const existing = flat(s.elements).find((n) => n.autoPage && !n.locked)
+    if (existing) {
+      Object.assign(existing, {
+        text: template.text,
+        autoPage: true,
+        pageFormat: template.pageFormat,
+        fontFamily: template.fontFamily,
+        fontSize: template.fontSize,
+        fontWeight: template.fontWeight,
+        letterSpacing: template.letterSpacing,
+        lineHeight: template.lineHeight,
+        textAlign: template.textAlign,
+        color: template.color,
+        bgColor: template.bgColor,
+        borderColor: template.borderColor,
+        borderWidth: template.borderWidth,
+        radius: template.radius,
+        paddingX: template.paddingX,
+        paddingY: template.paddingY,
+        shadow: template.shadow,
+        opacity: template.opacity,
+      })
+    } else {
+      const [copy] = fresh([template])
+      s.elements.push(copy)
+    }
+  }
+  toast('已将页码样式同步到全部 ' + slides.value.length + ' 页')
 }
 watch(assetPicker, (open) => {
   if (!open) backgroundTarget.value = undefined

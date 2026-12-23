@@ -30,12 +30,13 @@ import {
   add,
   compact,
   openIconPicker,
+  syncPageNumberToAll,
 } from '../store'
-import { flat, fresh, pageText } from '../model'
+import { flat, fresh, pageText, PAGE_FORMATS, formatPageNumber } from '../model'
 import { iconLabel, isLucideIcon, lucideComponent } from '../lucideIcons'
 import FontPicker from './FontPicker.vue'
 import { SHADOW_PRESETS } from '../templates'
-import type { Item } from '../types'
+import type { Item, PageFormat } from '../types'
 import Num from './Num.vue'
 import Paint from './Paint.vue'
 import Geometry from './Geometry.vue'
@@ -71,8 +72,36 @@ const effects = [
 const typed = computed(() => n.value?.type === 'text' || n.value?.type === 'code')
 const line = computed(() => ['arrow', 'brush', 'line'].includes(n.value?.kind || ''))
 function toggleAuto(i: Item) {
-  if (i.autoPage) i.text = pageText(i, index.value + 1, slides.value.length)
+  if (i.autoPage) {
+    i.text = pageText(i, index.value + 1, slides.value.length)
+    i.pageFormat = undefined
+  }
   i.autoPage = !i.autoPage
+}
+function setPageFormat(i: Item, fmt: PageFormat) {
+  i.autoPage = true
+  i.pageFormat = fmt
+  i.text = formatPageNumber(fmt, index.value + 1, slides.value.length)
+}
+function placePageCorner(i: Item, corner: 'tr' | 'br' | 'bl' | 'tc') {
+  const w = i.w || 204
+  if (corner === 'tr') {
+    i.x = 1200 - 80 - w
+    i.y = 74
+    i.textAlign = 'right'
+  } else if (corner === 'br') {
+    i.x = 1200 - 80 - w
+    i.y = 1482
+    i.textAlign = 'right'
+  } else if (corner === 'bl') {
+    i.x = 80
+    i.y = 1482
+    i.textAlign = 'left'
+  } else {
+    i.x = Math.round((1200 - w) / 2)
+    i.y = 74
+    i.textAlign = 'center'
+  }
 }
 const commonFont = computed(() => {
   const first = textNodes.value[0]?.fontFamily
@@ -233,6 +262,33 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
               class="check"
               ><input type="checkbox" :checked="n.autoPage" @change="toggleAuto(n)" />自动页码</label
             >
+            <div v-if="n.autoPage" class="page-widget-controls">
+              <div class="field">
+                页码格式
+                <select
+                  aria-label="页码格式"
+                  :value="n.pageFormat || 'slash-pad'"
+                  @change="setPageFormat(n, ($event.target as HTMLSelectElement).value as PageFormat)"
+                >
+                  <option v-for="fmt in PAGE_FORMATS" :key="fmt.id" :value="fmt.id">
+                    {{ formatPageNumber(fmt.id, index + 1, slides.length) }}（{{ fmt.label }}）
+                  </option>
+                </select>
+              </div>
+              <div class="segments" aria-label="快捷位置">
+                <button title="放到右上角" @click="placePageCorner(n, 'tr')">右上</button>
+                <button title="放到右下角" @click="placePageCorner(n, 'br')">右下</button>
+                <button title="放到左下角" @click="placePageCorner(n, 'bl')">左下</button>
+                <button title="放到顶部居中" @click="placePageCorner(n, 'tc')">顶中</button>
+              </div>
+              <button
+                v-if="slides.length > 1"
+                class="line-btn sync-page-btn"
+                @click="syncPageNumberToAll(n)"
+              >
+                同步样式到全部 {{ slides.length }} 页
+              </button>
+            </div>
             <label class="field">
               <textarea
                 v-if="n.autoPage"

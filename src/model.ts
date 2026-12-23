@@ -1,8 +1,33 @@
 import { mkText, mkGraphic, uid, buildSlideFromTemplate } from './templates.ts'
-import type { Item, Slide, Project } from './types.ts'
+import type { Item, PageFormat, Slide, Project } from './types.ts'
 
 export const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
 export const pad = (v: number) => String(v).padStart(2, '0')
+export const PAGE_FORMATS: { id: PageFormat; label: string }[] = [
+  { id: 'slash-pad', label: '01 / 05' },
+  { id: 'slash', label: '1 / 5' },
+  { id: 'dash-pad', label: '01 – 05' },
+  { id: 'p-prefix', label: 'P01 / 05' },
+  { id: 'cn', label: '第 1 / 5 页' },
+  { id: 'single-pad', label: '01' },
+]
+export function formatPageNumber(format: PageFormat, p: number, count: number) {
+  switch (format) {
+    case 'slash':
+      return p + ' / ' + count
+    case 'dash-pad':
+      return pad(p) + ' – ' + pad(count)
+    case 'p-prefix':
+      return 'P' + pad(p) + ' / ' + pad(count)
+    case 'cn':
+      return '第 ' + p + ' / ' + count + ' 页'
+    case 'single-pad':
+      return pad(p)
+    case 'slash-pad':
+    default:
+      return pad(p) + ' / ' + pad(count)
+  }
+}
 export const flat = (list: Item[]): Item[] => list.flatMap((i) => [i, ...flat(i.children || [])])
 export function lineage(list: Item[], id: string): Item[] {
   for (const i of list) {
@@ -20,12 +45,12 @@ export function fresh(items: Item[]) {
   return copy
 }
 export function pageText(item: Item, p: number, count: number) {
+  if (!item.autoPage) return item.text ?? ''
+  if (item.pageFormat) return formatPageNumber(item.pageFormat, p, count)
   const text = item.text ?? ''
-  return item.autoPage
-    ? text
-        .replace(/\d+\s*([/–])\s*\d+/, (_, sep) => pad(p) + (sep === '–' ? '–' : ' / ') + pad(count))
-        .replace(/((?:KOI|LUMINA) \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
-    : text
+  return text
+    .replace(/\d+\s*([/–])\s*\d+/, (_, sep) => pad(p) + (sep === '–' ? '–' : ' / ') + pad(count))
+    .replace(/((?:KOI|LUMINA) \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
 }
 export const isCopy = (n: Item) => ['text', 'code', 'image'].includes(n.type) && !n.autoPage
 export const box = (props: Partial<Item>): Item => ({

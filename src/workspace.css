@@ -636,6 +636,23 @@ button.danger.armed {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.blank-page-btn {
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.page-widget-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
+.sync-page-btn {
+  width: 100%;
+  justify-content: center;
+}
 .addthumb {
   border: 1px dashed #cbd1e0;
   box-shadow: none;

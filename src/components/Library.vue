@@ -12,7 +12,7 @@ import {
   LayoutGrid,
   Trash2,
 } from '@lucide/vue'
-import { doc, index, slides, slide, go, toast, library } from '../store'
+import { doc, index, slides, slide, go, toast, library, libraryIntent, addPage } from '../store'
 import { sets, singles, recolor, type TemplateEntry } from '../catalog'
 import { purposes } from '../singlePages'
 import { mine, favorites, heart, drop } from '../localTemplates'
@@ -21,7 +21,7 @@ import { clone, keepContent, fresh } from '../model'
 import { uid } from '../templates'
 import type { Slide } from '../types'
 import Mini from './Mini.vue'
-const tab = ref('成套模板'),
+const tab = ref(libraryIntent.value === 'add' ? '单页模板' : '成套模板'),
   q = ref(''),
   type = ref('全部'),
   candidate = shallowRef<TemplateEntry>(),
@@ -58,6 +58,11 @@ function pick(s: TemplateEntry) {
   style.value = 'full'
   candidate.value = s
   nextTick(() => dialog.value?.querySelector<HTMLButtonElement>('.back')?.focus())
+}
+function insertBlankPage() {
+  addPage(false)
+  library.value = false
+  toast('已插入空白页')
 }
 function back() {
   if (!candidate.value) {
@@ -169,6 +174,9 @@ onMounted(() => dialog.value?.showModal())
           <h2>模板中心</h2></template
         >
         <div class="grow" />
+        <button v-if="!candidate" class="line-btn blank-page-btn" @click="insertBlankPage">
+          <Plus />新建空白页
+        </button>
         <label v-if="!candidate" class="search"
           ><Search /><input
             type="search"
@@ -344,18 +352,34 @@ onMounted(() => dialog.value?.showModal())
             </template>
           </div>
           <div class="apply-actions">
-            <button class="primary" @click="apply(isSet ? 'set' : 'current')">
-              {{
-                isSet
-                  ? style === 'theme'
-                    ? '整套使用此风格'
-                    : '替换整套 · ' + sample.length + ' 页'
-                  : '替换当前页'
-              }}
-            </button>
-            <button class="secondary" @click="apply('add')">
-              <Plus />{{ isSet ? '仅插入预览页' : '作为新页插入' }}
-            </button>
+            <template v-if="libraryIntent === 'add'">
+              <button class="primary" @click="apply('add')">
+                <Plus />{{ isSet ? '插入此预览页' : '作为新页插入' }}
+              </button>
+              <button class="secondary" @click="apply(isSet ? 'set' : 'current')">
+                {{
+                  isSet
+                    ? style === 'theme'
+                      ? '整套使用此风格'
+                      : '替换整套 · ' + sample.length + ' 页'
+                    : '替换当前页'
+                }}
+              </button>
+            </template>
+            <template v-else>
+              <button class="primary" @click="apply(isSet ? 'set' : 'current')">
+                {{
+                  isSet
+                    ? style === 'theme'
+                      ? '整套使用此风格'
+                      : '替换整套 · ' + sample.length + ' 页'
+                    : '替换当前页'
+                }}
+              </button>
+              <button class="secondary" @click="apply('add')">
+                <Plus />{{ isSet ? '仅插入预览页' : '作为新页插入' }}
+              </button>
+            </template>
           </div>
         </div>
       </div>

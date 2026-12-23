@@ -12,7 +12,18 @@ import {
   ArrowLeftToLine,
   BookmarkPlus,
 } from '@lucide/vue'
-import { slides, slide, index, go, addPage, removePage, movePage, renamePage, menu } from '../store'
+import {
+  slides,
+  slide,
+  index,
+  go,
+  addPage,
+  removePage,
+  movePage,
+  renamePage,
+  menu,
+  openLibrary,
+} from '../store'
 import { savePage } from '../localTemplates'
 import Mini from './Mini.vue'
 
@@ -303,7 +314,7 @@ onUnmounted(() => {
         />
         <span v-else @dblclick.stop="startRename(i)">{{ i + 1 }} · {{ s.name }}</span>
       </div>
-      <button class="addthumb" title="添加空白页" @click="addPage()"><Plus /></button>
+      <button class="addthumb" title="从模板中心添加新页" @click="openLibrary('add')"><Plus /></button>
     </div>
     <div v-else class="inline" @contextmenu.prevent.stop="openMenu($event, index)">
       <button @click="go(index - 1)" :disabled="index === 0"><ChevronLeft /></button>{{ slide.name
