@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo B Cover Dark</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0B0E16;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      padding: 64px 72px 58px;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 640px at 50% -10%, rgba(56, 189, 248, 0.22), transparent 62%),
+        radial-gradient(640px 520px at 90% 85%, rgba(99, 102, 241, 0.16), transparent 62%),
+        #0B0E16;
+    }
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+    .layer { position: relative; z-index: 1; }
+
+    /* 顶部状态 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 44px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #94A3B8;
+      letter-spacing: 0.8px;
+    }
+    .pulse {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 14px #34D399;
+    }
+    .page-num {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 24px;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    /* 主标题 */
+    .hero {
+      margin-bottom: 40px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 94px;
+      font-weight: 900;
+      line-height: 1.13;
+      letter-spacing: -2.5px;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+    .glow {
+      background: linear-gradient(95deg, #38BDF8 0%, #818CF8 55%, #34D399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 28px;
+      color: #94A3B8;
+      font-weight: 500;
+    }
+
+    /* 终端命令条 */
+    .term-strip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    .term-cmd {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .term-cmd span.dollar { color: #38BDF8; }
+    .term-ok {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #34D399;
+      background: rgba(52, 211, 153, 0.12);
+      padding: 8px 16px;
+      border-radius: 10px;
+    }
+
+    /* 亮白界面对比卡（强视觉冲击） */
+    .ui-showcase {
+      flex: 1;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow:
+        0 35px 80px -15px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.15);
+      margin-bottom: 34px;
+    }
+    .ui-head {
+      height: 58px;
+      padding: 0 26px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dots { display: flex; gap: 9px; }
+    .dots span { width: 12px; height: 12px; border-radius: 50%; }
+    .d1 { background: #FF5F56; }
+    .d2 { background: #FFBD2E; }
+    .d3 { background: #27C93F; }
+    .ui-url {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: #475569;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      padding: 6px 24px;
+      border-radius: 10px;
+    }
+    .ui-badge {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1D4ED8;
+      background: #EFF6FF;
+      padding: 5px 14px;
+      border-radius: 8px;
+    }
+
+    .ui-content {
+      padding: 28px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* AI 工作回顾摘要块 */
+    .ai-brief {
+      background: #F8FAFF;
+      border: 1.5px solid #DBEAFE;
+      border-radius: 20px;
+      padding: 22px 26px;
+    }
+    .ai-brief-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ai-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1E3A8A;
+    }
+    .ai-chip {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: #2563EB;
+      color: #FFF;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ai-summary {
+      font-size: 21px;
+      color: #334155;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    .risk-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FFF7ED;
+      border: 1px solid #FDBA74;
+      color: #9A3412;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    /* 下半部两栏亮点 */
+    .ui-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    .sub-panel {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 18px;
+    }
+    .sp-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: #2563EB;
+      margin-bottom: 8px;
+    }
+    .sp-tag.purple { color: #6D28D9; }
+    .sp-main {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.38;
+      margin-bottom: 8px;
+    }
+    .sp-sub {
+      font-size: 16.5px;
+      color: #64748B;
+      line-height: 1.45;
+      font-weight: 500;
+      margin-bottom: 0;
+    }
+    .mini-demo {
+      margin-top: auto;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-en {
+      font-size: 15px;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .mini-zh {
+      font-size: 15.5px;
+      color: #0F172A;
+      font-weight: 700;
+      border-left: 3px solid #2563EB;
+      padding-left: 10px;
+      line-height: 1.4;
+    }
+    .mcp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    .mcp-row.ok { background: #ECFDF5; color: #047857; }
+    .mcp-row.lock { background: #FFF7ED; color: #C2410C; }
+
+    /* 底部兼容与品牌 */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .compat {
+      display: flex;
+      gap: 12px;
+    }
+    .chip {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 20px;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+    .brand {
+      font-size: 22px;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+    .brand strong {
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <!-- 顶部 -->
+    <div class="topbar layer">
+      <div class="eyebrow">
+        <span class="pulse"></span>
+        <span>SELF-HOSTED · 保姆级部署教程</span>
+      </div>
+      <div class="page-num">01 / 06</div>
+    </div>
+
+    <!-- 主标题 -->
+    <div class="hero layer">
+      <div class="pill">答应大家的教程来了 · 开源免费</div>
+      <h1>5 分钟 Docker 自建<br/><span class="glow">AI 多邮箱神器</span></h1>
+      <p class="subtitle">配一次全端同步 · 段落双语 · 发前防社死 · 原生 MCP</p>
+    </div>
+
+    <!-- 终端条 -->
+    <div class="term-strip layer">
+      <div class="term-cmd">
+        <span class="dollar">$</span>
+        <span>docker compose up -d</span>
+      </div>
+      <div class="term-ok">✓ Running on :3000</div>
+    </div>
+
+    <!-- 亮白产品预览卡 -->
+    <div class="ui-showcase layer">
+      <div class="ui-head">
+        <div class="dots">
+          <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+        </div>
+        <div class="ui-url">http://my-nas:3000 · Lumina Mail</div>
+        <div class="ui-badge">6 邮箱已聚合</div>
+      </div>
+
+      <div class="ui-content">
+        <div class="ai-brief">
+          <div class="ai-brief-top">
+            <span class="ai-title">✨ AI 工作回顾 · 一屏看完本周重点</span>
+            <span class="ai-chip">DeepSeek / Ollama</span>
+          </div>
+          <div class="ai-summary">本周重点集中在 Stripe 沙盒接入、v2.4 评审与发票归档；其余 12 封 GitHub 与促销通知已自动折叠收纳。</div>
+          <div class="risk-box">⚠ 风险预警：Stripe 回调域名需在周五 17:00 前回复确认（已提取至待办）</div>
+        </div>
+
+        <div class="ui-split">
+          <div class="sub-panel">
+            <div>
+              <div class="sp-tag">文/A 段落双语对照</div>
+              <div class="sp-main">英文长邮件逐段翻译，排版完全不乱</div>
+              <div class="sp-sub">自动记住发件人语言，支持手机 PWA 原生手感</div>
+            </div>
+            <div class="mini-demo">
+              <div class="mini-en">Our team approved early access to the Enterprise Sandbox.</div>
+              <div class="mini-zh">工程团队已完成评审，批准你们提前访问企业沙盒。</div>
+              <div class="mini-en">Please confirm your callback domain by Friday 5 PM PT.</div>
+              <div class="mini-zh">请在本周五 17:00 前确认生产环境的回调域名。</div>
+            </div>
+          </div>
+          <div class="sub-panel">
+            <div>
+              <div class="sp-tag purple">⚡ 原生 Agent MCP</div>
+              <div class="sp-main">直连 Claude / Cursor 读邮件写草稿</div>
+              <div class="sp-sub">账密完全隔离，发信与删除强制人工二次确认</div>
+            </div>
+            <div class="mini-demo">
+              <div class="mcp-row ok"><span>✓ 检索邮件 · 总结重点</span><span>自动放行</span></div>
+              <div class="mcp-row ok"><span>✓ 生成草稿 · 语气润色</span><span>自动放行</span></div>
+              <div class="mcp-row lock"><span>🔒 发送邮件 · 永久删除</span><span>人工确认</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer layer">
+      <div class="compat">
+        <span class="chip">飞牛 fnOS</span>
+        <span class="chip">群晖 NAS</span>
+        <span class="chip">Linux VPS</span>
+      </div>
+      <div class="brand">开源项目 <strong>Lumina Mail</strong></div>
+    </div>
+  </div>
+</body>
+</html>

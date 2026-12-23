@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>V5-3 Arc / Linear Velvet Aurora Dark</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "Noto Sans CJK SC", -apple-system, sans-serif;
+      background: #090A0F;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      padding: 86px 70px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* 丝绒黑曜石 + 极克制的双色极光漫反射 */
+      background:
+        radial-gradient(880px 580px at 50% 62%, rgba(99, 102, 241, 0.32), transparent 64%),
+        radial-gradient(640px 460px at 82% 48%, rgba(236, 132, 74, 0.22), transparent 64%),
+        radial-gradient(660px 480px at 18% 52%, rgba(56, 189, 248, 0.2), transparent 64%),
+        #090A0F;
+    }
+
+    /* 顶部极轻微玻璃药丸 */
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 22px;
+      font-weight: 500;
+      color: rgba(248, 250, 252, 0.85);
+      letter-spacing: 0.8px;
+      margin-bottom: 44px;
+    }
+    .star {
+      color: #F59E0B;
+      font-size: 20px;
+    }
+
+    /* Linear 官网级微银渐变大标题 */
+    .hero {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 98px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -2.8px;
+      background: linear-gradient(180deg, #FFFFFF 20%, rgba(226, 232, 240, 0.72) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .warm-glow {
+      background: linear-gradient(95deg, #93C5FD 0%, #C4B5FD 50%, #FDBA74 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      font-size: 27px;
+      font-weight: 400;
+      color: rgba(203, 213, 225, 0.72);
+      letter-spacing: 0.8px;
+      margin-bottom: 46px;
+    }
+
+    /* 一行丝滑毛玻璃命令条 */
+    .cmd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      color: #F1F5F9;
+      margin-bottom: 58px;
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.6);
+    }
+    .cmd-pill .prompt { color: #93C5FD; }
+
+    /* 下半部：在柔和极光中浮现的高清亮白界面，突破底边裁切 */
+    .ui-glow-wrap {
+      position: relative;
+      width: 1060px;
+      flex: 1;
+      border-radius: 36px 36px 0 0;
+      padding: 14px 14px 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 100%);
+      box-shadow:
+        0 -16px 80px -10px rgba(129, 140, 248, 0.34),
+        0 30px 90px rgba(0, 0, 0, 0.8);
+    }
+    .ui-glow-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .ui-glow-inner img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 底部极光雾化收口 */
+    .bottom-mist {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 190px;
+      background: linear-gradient(180deg, rgba(9, 10, 15, 0) 0%, rgba(9, 10, 15, 0.88) 72%, #090A0F 100%);
+      z-index: 6;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 74px 46px;
+      font-size: 23px;
+      color: rgba(226, 232, 240, 0.78);
+      font-weight: 500;
+      letter-spacing: 0.6px;
+    }
+    .bottom-mist strong {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="top-badge">
+      <span class="star">✦</span>
+      <span>Lumina Mail · 开源自托管部署教程</span>
+    </div>
+
+    <div class="hero">
+      <h1>
+        <div>把你的 <span class="warm-glow">AI 邮箱</span></div>
+        <div>装进自己的 NAS</div>
+      </h1>
+    </div>
+
+    <p class="sub">飞牛 fnOS · 群晖 · 云服务器 5 分钟上手指南</p>
+
+    <div class="cmd-pill">
+      <span class="prompt">$</span>
+      <span>docker compose up -d</span>
+    </div>
+
+    <div class="ui-glow-wrap">
+      <div class="ui-glow-inner">
+        <img src="../assets/ui-workbench.png" alt="Lumina Workbench" />
+      </div>
+    </div>
+
+    <div class="bottom-mist">
+      <span><strong>配一次，全端同步</strong> · 零云端中转</span>
+      <span>保姆级教程 01 / 06 →</span>
+    </div>
+  </div>
+</body>
+</html>

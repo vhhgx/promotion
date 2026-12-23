@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>V6-2 Split Monochrome & Acid Highlight</title>
+  <style>
+    @font-face {
+      font-family: "KingGothic";
+      src: url("../assets/fonts/华康金刚黑.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "JBMono";
+      src: url("../assets/fonts/JetBrainsMono-Regular.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "JBMono";
+      src: url("../assets/fonts/JetBrainsMono-Bold.ttf") format("truetype");
+      font-weight: 700;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "KingGothic", sans-serif;
+      background: #FFFFFF;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 上半部纯白极简留白 */
+    .top-zone {
+      height: 760px;
+      background: #FFFFFF;
+      padding: 76px 84px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 66px;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JBMono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #111111;
+      letter-spacing: 0.6px;
+    }
+    .brand-sq {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #111111;
+    }
+    .index-tag {
+      font-family: "JBMono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #9CA3AF;
+    }
+
+    h1 {
+      font-family: "KingGothic", sans-serif;
+      font-size: 112px;
+      font-weight: 400;
+      line-height: 1.22;
+      letter-spacing: -2.5px;
+      color: #111111;
+      -webkit-text-stroke: 2.4px #111111;
+      margin-bottom: 30px;
+    }
+    .acid-mark {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      padding: 0 12px;
+    }
+    .acid-mark::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 54px;
+      background: #E5FF52;
+      z-index: -1;
+      border-radius: 8px;
+    }
+    .lead {
+      font-size: 30px;
+      color: #52525B;
+      letter-spacing: 0.6px;
+    }
+
+    /* 下半部深炭黑强烈撞色区 */
+    .bottom-zone {
+      flex: 1;
+      background: #111216;
+      position: relative;
+      padding: 0 84px 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    /* 骑跨在黑白分界线上的真实高清 UI 卡片（超强平面张力！） */
+    .straddle-ui {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 560px;
+      z-index: 6;
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 14px;
+      box-shadow:
+        0 44px 90px -20px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+    .straddle-ui img {
+      display: block;
+      width: 100%;
+      border-radius: 20px;
+    }
+
+    /* 底部深黑区极简信息条 */
+    .dark-foot {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dark-pills {
+      display: flex;
+      gap: 14px;
+    }
+    .d-pill {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #E4E4E7;
+      font-size: 22px;
+      letter-spacing: 0.4px;
+    }
+    .acid-btn {
+      background: #E5FF52;
+      color: #111111;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-size: 24px;
+      -webkit-text-stroke: 0.8px #111111;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="top-zone">
+      <div class="meta-row">
+        <div class="brand-tag">
+          <span class="brand-sq"></span>
+          <span>LUMINA MAIL</span>
+        </div>
+        <div class="index-tag">DOCKER // 01–06</div>
+      </div>
+
+      <h1>
+        <div>把 6 个邮箱</div>
+        <div><span class="acid-mark">装进自己服务器</span></div>
+      </h1>
+      <p class="lead">5 分钟保姆级 Docker 部署 · 配一次，电脑手机全端同步</p>
+    </div>
+
+    <div class="straddle-ui">
+      <img src="../assets/ui-workbench.png" alt="Lumina Workbench" />
+    </div>
+
+    <div class="bottom-zone">
+      <div class="dark-foot">
+        <div class="dark-pills">
+          <span class="d-pill">飞牛 fnOS</span>
+          <span class="d-pill">群晖 NAS</span>
+          <span class="d-pill">开源免费</span>
+        </div>
+        <div class="acid-btn">左滑抄作业 →</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

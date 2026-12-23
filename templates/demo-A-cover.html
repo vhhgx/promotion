@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo A Cover</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F6F5F0;
+      color: #14171F;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      padding: 64px 72px 58px;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 620px at 8% 4%, rgba(37, 99, 235, 0.085), transparent 62%),
+        radial-gradient(760px 560px at 94% 88%, rgba(234, 88, 12, 0.07), transparent 60%),
+        #F6F5F0;
+    }
+
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.065) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .layer { position: relative; z-index: 1; }
+
+    /* 顶部眉标 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 42px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 25px;
+      font-weight: 600;
+      color: #334155;
+      letter-spacing: 0.3px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2563EB;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.14);
+    }
+    .divider {
+      width: 1.5px;
+      height: 18px;
+      background: #CBD5E1;
+    }
+    .page-num {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 25px;
+      font-weight: 600;
+      color: #94A3B8;
+      letter-spacing: 1px;
+    }
+
+    /* 标题区 */
+    .hero {
+      margin-bottom: 46px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+    .kicker-badge {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #E8F0FE;
+      color: #1D4ED8;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 1.14;
+      letter-spacing: -2.5px;
+      color: #0F172A;
+    }
+    .accent {
+      color: #2563EB;
+    }
+
+    /* 视觉主体：桌面工作台 + 手机 PWA 同框 */
+    .stage {
+      position: relative;
+      height: 730px;
+      margin-bottom: 34px;
+    }
+
+    /* 桌面窗口 */
+    .desktop-card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 780px;
+      height: 675px;
+      background: #FFFFFF;
+      border-radius: 28px;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      box-shadow:
+        0 28px 65px -20px rgba(15, 23, 42, 0.13),
+        0 8px 20px -6px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .win-header {
+      height: 58px;
+      padding: 0 24px;
+      background: #FAFAFA;
+      border-bottom: 1px solid #EEF2F6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .traffic {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .traffic span {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+    .t-red { background: #FF5F56; }
+    .t-yel { background: #FFBD2E; }
+    .t-grn { background: #27C93F; }
+
+    .win-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .logo-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #14171F;
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #047857;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .status-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      display: inline-block;
+    }
+
+    .win-body {
+      padding: 26px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 顶部指标卡 */
+    .metrics {
+      display: grid;
+      grid-template-columns: 0.9fr 0.9fr 1.65fr;
+      gap: 12px;
+    }
+    .m-card {
+      background: #F8FAFC;
+      border: 1px solid #E8EDF4;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .m-card.otp {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+    }
+    .m-label {
+      font-size: 16px;
+      color: #64748B;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .m-card.otp .m-label { color: #C2410C; }
+    .m-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.1;
+    }
+    .otp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .otp-code {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 28px;
+      font-weight: 800;
+      color: #9A3412;
+      letter-spacing: 2px;
+    }
+    .otp-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      background: #EA580C;
+      color: #FFF;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* 双语对照卡片 */
+    .mail-preview {
+      flex: 1;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 22px 24px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .bilingual-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .mail-meta {
+      font-size: 16px;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+    .mail-subject {
+      font-size: 23px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.3;
+    }
+    .para-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .en-text {
+      font-size: 18px;
+      color: #334155;
+      line-height: 1.48;
+      font-weight: 500;
+    }
+    .zh-text {
+      font-size: 18px;
+      color: #0F172A;
+      line-height: 1.52;
+      padding-left: 14px;
+      border-left: 3.5px solid #2563EB;
+      background: #F8FAFF;
+      padding: 8px 14px;
+      border-radius: 0 10px 10px 0;
+      font-weight: 600;
+    }
+
+    /* AI 底部提示栏 */
+    .ai-strip {
+      margin-top: auto;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .ai-strip strong { color: #1D4ED8; }
+
+    /* 手机 PWA 悬浮 Mockup */
+    .phone-wrap {
+      position: absolute;
+      right: -8px;
+      bottom: 0;
+      width: 304px;
+      height: 565px;
+      background: #14171F;
+      border-radius: 46px;
+      padding: 12px;
+      box-shadow:
+        0 34px 70px -16px rgba(15, 23, 42, 0.34),
+        0 10px 24px -8px rgba(15, 23, 42, 0.18);
+      z-index: 5;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: #FAFAF9;
+      border-radius: 35px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 18px 20px;
+    }
+    .notch {
+      width: 92px;
+      height: 22px;
+      background: #14171F;
+      border-radius: 999px;
+      margin: 0 auto 16px;
+    }
+    .p-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .p-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .pwa-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #DBEAFE;
+      color: #1D4ED8;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .p-fold {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .p-fold-t { font-size: 15px; font-weight: 700; color: #334155; }
+    .p-fold-s { font-size: 13px; color: #94A3B8; margin-top: 2px; }
+    .p-count {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #0F172A; color: #FFF;
+      font-size: 13px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .p-item {
+      background: #FFFFFF;
+      border: 1px solid #E8EDF4;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+    .p-item.highlight {
+      border-color: #BFDBFE;
+      background: #F8FAFF;
+    }
+    .p-sender {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 5px;
+    }
+    .p-time { font-size: 12px; color: #94A3B8; font-weight: 600; }
+    .p-desc {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+    .p-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .p-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: #2563EB;
+    }
+    .p-tag.warm { background: #FFF7ED; color: #C2410C; }
+
+    .p-footer {
+      margin-top: auto;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    /* 底部 3 步流程条 */
+    .steps-bar {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      border-radius: 24px;
+      padding: 26px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.08);
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .step-num {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 21px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .step-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+    .step-sub {
+      font-size: 18px;
+      color: #64748B;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+    .arrow {
+      font-size: 24px;
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+
+    .footnote {
+      margin-top: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 22px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .footnote strong {
+      color: #0F172A;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <!-- 顶部眉标 -->
+    <div class="topbar layer">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        <span>保姆级部署教程</span>
+        <span class="divider"></span>
+        <span>开源 · Docker 自托管</span>
+      </div>
+      <div class="page-num">01 / 06</div>
+    </div>
+
+    <!-- 主标题 -->
+    <div class="hero layer">
+      <div class="kicker">
+        <span class="kicker-badge">交作业啦</span>
+        <span>飞牛 fnOS / 群晖 NAS / 云服务器通用</span>
+      </div>
+      <h1>5 分钟用 <span class="accent">Docker</span><br/>自建一个 AI 邮箱</h1>
+    </div>
+
+    <!-- 视觉主舞台 -->
+    <div class="stage layer">
+      <!-- 桌面工作台 -->
+      <div class="desktop-card">
+        <div class="win-header">
+          <div class="traffic">
+            <span class="t-red"></span>
+            <span class="t-yel"></span>
+            <span class="t-grn"></span>
+          </div>
+          <div class="win-title">
+            <span class="logo-box">L</span>
+            <span>Lumina Mail · 我的工作台</span>
+          </div>
+          <div class="status-pill"><i></i>本地服务器运行中</div>
+        </div>
+        <div class="win-body">
+          <div class="metrics">
+            <div class="m-card">
+              <div class="m-label">聚合未读邮件</div>
+              <div class="m-val">6</div>
+            </div>
+            <div class="m-card">
+              <div class="m-label">AI 提取待办</div>
+              <div class="m-val">3</div>
+            </div>
+            <div class="m-card otp">
+              <div class="m-label">近 1 小时验证码</div>
+              <div class="otp-row">
+                <span class="otp-code">391746</span>
+                <span class="otp-btn">复制并删除</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mail-preview">
+            <div class="mail-top">
+              <span class="bilingual-tag">文/A 段落双语对照 · 自动记住语言</span>
+              <span class="mail-meta">Gmail · 已折叠 4 封</span>
+            </div>
+            <div class="mail-subject">Q4 API Partnership &amp; Sandbox Access</div>
+            <div class="para-block">
+              <div class="en-text">Thanks for sharing the technical brief. Our engineering team approved early access to the Sandbox.</div>
+              <div class="zh-text">感谢分享技术方案。工程团队已完成评审，批准你们提前访问企业沙盒环境。</div>
+            </div>
+            <div class="para-block">
+              <div class="en-text">Please confirm your callback domain by Friday 5 PM PT.</div>
+              <div class="zh-text">请在本周五 17:00 前确认生产环境的回调域名。</div>
+            </div>
+            <div class="ai-strip">
+              <span>✨ <strong>AI 预警</strong>：周五前需确认回调域名</span>
+              <span>+ 转待办</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手机 PWA 同框 -->
+      <div class="phone-wrap">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="p-header">
+            <span class="p-title">全部邮件</span>
+            <span class="pwa-badge">手机 PWA</span>
+          </div>
+
+          <div class="p-fold">
+            <div>
+              <div class="p-fold-t">GitHub 与通知订阅</div>
+              <div class="p-fold-s">已自动折叠 · 一键已读</div>
+            </div>
+            <div class="p-count">4</div>
+          </div>
+
+          <div class="p-item highlight">
+            <div class="p-sender">
+              <span>Stripe Partner</span>
+              <span class="p-time">17:34</span>
+            </div>
+            <div class="p-desc">API 沙盒权限已批复，需周五前确认两项配置…</div>
+            <div class="p-tags">
+              <span class="p-tag">AI 摘要</span>
+              <span class="p-tag warm">高优先</span>
+            </div>
+          </div>
+
+          <div class="p-item">
+            <div class="p-sender">
+              <span>阿里云安全中心</span>
+              <span class="p-time">17:44</span>
+            </div>
+            <div class="p-desc">登录安全验证码 391746，5 分钟内有效</div>
+            <div class="p-tags">
+              <span class="p-tag">QQ 邮箱</span>
+            </div>
+          </div>
+
+          <div class="p-footer">配 1 次 · 电脑手机全端同步</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 3 步流程条 -->
+    <div class="steps-bar layer">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div>
+          <div class="step-title">一键启动</div>
+          <div class="step-sub">Docker Compose</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div>
+          <div class="step-title">绑定邮箱</div>
+          <div class="step-sub">QQ / 163 / Gmail</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div>
+          <div class="step-title">接入 AI</div>
+          <div class="step-sub">DeepSeek / Ollama</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote layer">
+      <span>开源项目：<strong>Lumina Mail</strong>（配一次，换设备再也不用重配）</span>
+      <span>数据 100% 留本地</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.vite/
+*.log
+*.zip
+output/exports/
+assets/uploads/
+/[0-9][0-9]-*.png
+/成套模板对照.html
+studio/preview.html
+studio/series-review.html

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>V6-1 Pearl Prism & True KingGothic</title>
+  <style>
+    @font-face {
+      font-family: "KingGothic";
+      src: url("../assets/fonts/华康金刚黑.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "JBMono";
+      src: url("../assets/fonts/JetBrainsMono-Regular.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "JBMono";
+      src: url("../assets/fonts/JetBrainsMono-Bold.ttf") format("truetype");
+      font-weight: 700;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "KingGothic", sans-serif;
+      background: #FAFBFD;
+      color: #12151E;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      padding: 84px 72px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* 珍珠白 + 极淡虹彩棱镜光晕（冰蓝 / 薰衣草 / 蜜桃金） */
+      background:
+        radial-gradient(680px 580px at 14% 16%, rgba(165, 198, 255, 0.36), transparent 62%),
+        radial-gradient(720px 620px at 88% 22%, rgba(214, 188, 250, 0.34), transparent 62%),
+        radial-gradient(760px 640px at 78% 82%, rgba(254, 215, 190, 0.42), transparent 64%),
+        radial-gradient(640px 560px at 16% 86%, rgba(186, 230, 253, 0.36), transparent 64%),
+        #FCFDFF;
+    }
+
+    /* 顶部轻盈玻璃铭牌 */
+    .top-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 30px -10px rgba(30, 41, 59, 0.08);
+      font-size: 24px;
+      color: #475569;
+      margin-bottom: 52px;
+    }
+    .prism-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1, #38BDF8, #FB923C);
+    }
+
+    /* 100% 华康金刚黑大标题（俊朗锐利、克制留白） */
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    h1 {
+      font-family: "KingGothic", sans-serif;
+      font-size: 112px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -2px;
+      color: #111420;
+      -webkit-text-stroke: 2.2px #111420;
+      margin-bottom: 24px;
+    }
+    .prism-word {
+      background: linear-gradient(100deg, #3B6AF6 0%, #7C5CFC 52%, #E86A3B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 2.2px transparent;
+    }
+    .sub {
+      font-size: 29px;
+      color: #64748B;
+      letter-spacing: 1px;
+    }
+
+    /* 中间悬浮真实高清界面（极简柔光无多余边框） */
+    .stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ui-float {
+      width: 1044px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 34px;
+      padding: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 40px 90px -24px rgba(59, 82, 138, 0.18),
+        0 12px 30px -12px rgba(59, 82, 138, 0.08);
+    }
+    .ui-float img {
+      display: block;
+      width: 100%;
+      border-radius: 22px;
+    }
+
+    /* 悬浮于右下角的轻盈 JetBrains Mono 命令条 */
+    .mono-pill {
+      margin-top: -34px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 38px;
+      border-radius: 999px;
+      background: rgba(17, 20, 32, 0.92);
+      color: #FFFFFF;
+      font-family: "JBMono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      box-shadow: 0 24px 48px -12px rgba(17, 20, 32, 0.38);
+    }
+    .mono-pill .prompt {
+      color: #93C5FD;
+    }
+
+    /* 底部极简一行 */
+    .footer {
+      margin-top: auto;
+      padding-top: 26px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 24px;
+      color: #64748B;
+      letter-spacing: 0.6px;
+    }
+    .footer strong {
+      color: #111420;
+      font-weight: 400;
+      -webkit-text-stroke: 0.8px #111420;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="top-chip">
+      <span class="prism-dot"></span>
+      <span>Lumina Mail · 开源自托管教程</span>
+    </div>
+
+    <div class="hero">
+      <h1>
+        <div>5 分钟自建</div>
+        <div>你的 <span class="prism-word">AI 私人邮箱</span></div>
+      </h1>
+      <p class="sub">飞牛 fnOS · 群晖 NAS · 云服务器全端同步</p>
+    </div>
+
+    <div class="stage">
+      <div class="ui-float">
+        <img src="../assets/ui-main.png" alt="Lumina Mail" />
+      </div>
+      <div class="mono-pill">
+        <span class="prompt">$</span>
+        <span>docker compose up -d</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span><strong>免费开源</strong> · 账密 100% 留在自己机器</span>
+      <span style="font-family: 'JBMono', monospace;">01 / 06 →</span>
+    </div>
+  </div>
+</body>
+</html>

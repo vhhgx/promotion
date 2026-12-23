@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>V3 Style 2 - Swiss Print / Teenage Engineering</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "Noto Sans CJK SC", -apple-system, sans-serif;
+      background: #ECEAE3;
+      color: #121212;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poster {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      background: #ECEAE3;
+      padding: 56px 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 特种美术纸微颗粒层 */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.32;
+      pointer-events: none;
+      z-index: 10;
+      mix-blend-mode: multiply;
+    }
+
+    .frame {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      border: 2px solid #121212;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部瑞士信息栏 */
+    .row-top {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.7fr;
+      border-bottom: 2px solid #121212;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+    .row-top > div {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .row-top > div + div {
+      border-left: 2px solid #121212;
+    }
+    .red-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #E6391A;
+      display: inline-block;
+    }
+
+    /* 主视觉大字区：不对称瑞士构成 */
+    .row-hero {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      border-bottom: 2px solid #121212;
+    }
+    .hero-left {
+      padding: 46px 36px 42px;
+      border-right: 2px solid #121212;
+    }
+    .issue-tag {
+      display: inline-block;
+      background: #121212;
+      color: #ECEAE3;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 14px;
+      letter-spacing: 1.5px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-size: 98px;
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -3px;
+      color: #121212;
+    }
+    h1 .cobalt {
+      color: #1443E0;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #1443E0;
+      color: #F4F3EE;
+      padding: 34px 30px;
+    }
+    .big-num {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 118px;
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -4px;
+    }
+    .big-unit {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+    .hr-meta {
+      border-top: 1.5px solid rgba(244, 243, 238, 0.35);
+      padding-top: 18px;
+      font-size: 21px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    /* 中央核心：Teenage Engineering 风格精密矢量技术图解 */
+    .row-diagram {
+      flex: 1;
+      border-bottom: 2px solid #121212;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background:
+        linear-gradient(rgba(18, 18, 18, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 18, 18, 0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .diag-header {
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #55544E;
+      letter-spacing: 1.2px;
+    }
+    .diag-svg-wrap {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 0 24px 20px;
+    }
+
+    /* 底部 3 栏步骤规格表 */
+    .row-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid #121212;
+    }
+    .spec-cell {
+      padding: 26px 28px 28px;
+    }
+    .spec-cell + .spec-cell {
+      border-left: 2px solid #121212;
+    }
+    .spec-k {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #E6391A;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .spec-t {
+      font-size: 27px;
+      font-weight: 900;
+      color: #121212;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .spec-d {
+      font-size: 19px;
+      color: #4A4944;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    /* 底部印刷版权条 */
+    .row-foot {
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      background: #121212;
+      color: #ECEAE3;
+    }
+    .foot-hi {
+      color: #F4C430;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <!-- 细腻特种纸颗粒 -->
+    <svg class="paper-grain" width="1200" height="1600">
+      <filter id="paperNoise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="1200" height="1600" filter="url(#paperNoise)" opacity="0.22" />
+    </svg>
+
+    <div class="frame">
+      <!-- 顶栏 -->
+      <div class="row-top">
+        <div><span>LUMINA MAIL</span><span class="red-dot"></span></div>
+        <div><span>MANUAL // VOL.02</span></div>
+        <div><span>P.01/06</span></div>
+      </div>
+
+      <!-- 不对称主标题 + 钴蓝巨型数字块 -->
+      <div class="row-hero">
+        <div class="hero-left">
+          <div class="issue-tag">SELF-HOSTED DEPLOYMENT</div>
+          <h1>自建一个<br/><span class="cobalt">AI 邮箱</span></h1>
+        </div>
+        <div class="hero-right">
+          <div>
+            <div class="big-num">05</div>
+            <div class="big-unit">MINUTES / DOCKER</div>
+          </div>
+          <div class="hr-meta">
+            答应大家的部署教程。<br/>飞牛 / 群晖 / VPS 通用。
+          </div>
+        </div>
+      </div>
+
+      <!-- 精密矢量架构图解（Teenage Engineering 风格） -->
+      <div class="row-diagram">
+        <div class="diag-header">
+          <span>FIG 01. ZERO-CLOUD ARCHITECTURE DIAGRAM</span>
+          <span>SCALE 1:1 · IMAP IDLE + MCP</span>
+        </div>
+        <div class="diag-svg-wrap">
+          <svg viewBox="0 0 1000 540" width="990" height="530" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 左侧：多邮箱输入源 -->
+            <rect x="24" y="66" width="210" height="84" fill="#ECEAE3" stroke="#121212" stroke-width="2.5"/>
+            <rect x="24" y="66" width="12" height="84" fill="#121212"/>
+            <text x="54" y="102" font-family="Noto Sans Mono CJK SC" font-size="16" font-weight="700" fill="#55544E">SOURCE 01</text>
+            <text x="54" y="132" font-family="Noto Sans CJK SC" font-size="24" font-weight="900" fill="#121212">QQ / 163 邮箱</text>
+
+            <rect x="24" y="218" width="210" height="84" fill="#ECEAE3" stroke="#121212" stroke-width="2.5"/>
+            <rect x="24" y="218" width="12" height="84" fill="#1443E0"/>
+            <text x="54" y="254" font-family="Noto Sans Mono CJK SC" font-size="16" font-weight="700" fill="#55544E">SOURCE 02</text>
+            <text x="54" y="284" font-family="Noto Sans CJK SC" font-size="21" font-weight="900" fill="#121212">Gmail / Outlook</text>
+
+            <rect x="24" y="370" width="210" height="84" fill="#ECEAE3" stroke="#121212" stroke-width="2.5"/>
+            <rect x="24" y="370" width="12" height="84" fill="#E6391A"/>
+            <text x="54" y="406" font-family="Noto Sans Mono CJK SC" font-size="16" font-weight="700" fill="#55544E">SOURCE 03</text>
+            <text x="54" y="436" font-family="Noto Sans CJK SC" font-size="24" font-weight="900" fill="#121212">企业邮 / 自定义</text>
+
+            <!-- 精密工程连线左到中 -->
+            <path d="M234 108 H312 V215 H362" stroke="#121212" stroke-width="2.5"/>
+            <path d="M234 260 H362" stroke="#1443E0" stroke-width="3"/>
+            <path d="M234 412 H312 V305 H362" stroke="#121212" stroke-width="2.5"/>
+            <circle cx="312" cy="215" r="5" fill="#121212"/>
+            <circle cx="312" cy="305" r="5" fill="#121212"/>
+            <polygon points="362,215 350,208 350,222" fill="#121212"/>
+            <polygon points="362,260 350,253 350,267" fill="#1443E0"/>
+            <polygon points="362,305 350,298 350,312" fill="#121212"/>
+
+            <!-- 中央核心：Docker 等距实体容器 + AI 核心 -->
+            <rect x="366" y="78" width="276" height="364" fill="#FFFFFF" stroke="#121212" stroke-width="3"/>
+            <!-- 阴影偏移块（瑞士平面标志性硬阴影） -->
+            <path d="M642 90 H654 V454 H378 V442 H642 V90 Z" fill="#121212"/>
+            <!-- 顶部黑标 -->
+            <rect x="366" y="78" width="276" height="48" fill="#121212"/>
+            <text x="386" y="109" font-family="Noto Sans Mono CJK SC" font-size="18" font-weight="700" fill="#ECEAE3">YOUR SERVER · DOCKER</text>
+            <circle cx="618" cy="102" r="6" fill="#E6391A"/>
+
+            <!-- 内部精密模块 -->
+            <rect x="392" y="150" width="224" height="72" fill="#ECEAE3" stroke="#121212" stroke-width="2"/>
+            <text x="410" y="182" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#1443E0">LUMINA CORE</text>
+            <text x="410" y="208" font-family="Noto Sans CJK SC" font-size="21" font-weight="800" fill="#121212">SQLite 本地存储</text>
+
+            <!-- 向下精密箭头 -->
+            <line x1="504" y1="222" x2="504" y2="256" stroke="#121212" stroke-width="2.5" stroke-dasharray="4 4"/>
+
+            <!-- AI 棱镜模块（钴蓝实块） -->
+            <rect x="392" y="258" width="224" height="106" fill="#1443E0" stroke="#121212" stroke-width="2"/>
+            <text x="410" y="290" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#CBD5E1">AI ENGINE + MCP</text>
+            <text x="410" y="320" font-family="Noto Sans CJK SC" font-size="22" font-weight="800" fill="#FFFFFF">双语 · 简报 · 审核</text>
+            <text x="410" y="348" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#DBEAFE">DeepSeek / Ollama</text>
+
+            <!-- 底部安全印章 -->
+            <text x="392" y="408" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#E6391A">● ZERO 3RD-PARTY RELAY</text>
+            <text x="392" y="428" font-family="Noto Sans CJK SC" font-size="16" font-weight="700" fill="#55544E">账密 100% 留在自己机器</text>
+
+            <!-- 右侧工程连线 -->
+            <path d="M654 210 H720 V120 H766" stroke="#121212" stroke-width="2.5"/>
+            <path d="M654 260 H766" stroke="#1443E0" stroke-width="3"/>
+            <path d="M654 310 H720 V400 H766" stroke="#121212" stroke-width="2.5"/>
+            <polygon points="766,120 754,113 754,127" fill="#121212"/>
+            <polygon points="766,260 754,253 754,267" fill="#1443E0"/>
+            <polygon points="766,400 754,393 754,407" fill="#121212"/>
+
+            <!-- 右侧输出端 -->
+            <rect x="770" y="76" width="206" height="88" fill="#ECEAE3" stroke="#121212" stroke-width="2.5"/>
+            <text x="792" y="112" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#55544E">OUTPUT A</text>
+            <text x="792" y="144" font-family="Noto Sans CJK SC" font-size="24" font-weight="900" fill="#121212">电脑浏览器</text>
+
+            <rect x="770" y="216" width="206" height="88" fill="#ECEAE3" stroke="#121212" stroke-width="2.5"/>
+            <text x="792" y="252" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#1443E0">OUTPUT B</text>
+            <text x="792" y="284" font-family="Noto Sans CJK SC" font-size="24" font-weight="900" fill="#121212">手机 PWA</text>
+
+            <rect x="770" y="356" width="206" height="88" fill="#121212" stroke="#121212" stroke-width="2.5"/>
+            <text x="792" y="392" font-family="Noto Sans Mono CJK SC" font-size="15" font-weight="700" fill="#E6391A">AGENT MCP</text>
+            <text x="788" y="424" font-family="Noto Sans CJK SC" font-size="21" font-weight="900" fill="#ECEAE3">Claude / Cursor</text>
+
+            <!-- 底部尺寸标尺装饰 -->
+            <line x1="24" y1="506" x2="976" y2="506" stroke="#121212" stroke-width="1.5"/>
+            <line x1="24" y1="496" x2="24" y2="516" stroke="#121212" stroke-width="1.5"/>
+            <line x1="976" y1="496" x2="976" y2="516" stroke="#121212" stroke-width="1.5"/>
+            <rect x="355" y="492" width="290" height="28" fill="#ECEAE3"/>
+            <text x="500" y="512" text-anchor="middle" font-family="Noto Sans Mono CJK SC" font-size="16" font-weight="700" fill="#121212">CONFIGURE ONCE · SYNC EVERYWHERE</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 底部 3 栏规格 -->
+      <div class="row-specs">
+        <div class="spec-cell">
+          <div class="spec-k">01 // LAUNCH</div>
+          <div class="spec-t">一行 Docker 启动</div>
+          <div class="spec-d">粘贴 Compose，1 分钟跑起</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-k">02 // CONNECT</div>
+          <div class="spec-t">授权码避坑指南</div>
+          <div class="spec-d">QQ / 163 / Gmail 全整理</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-k">03 // AUTOMATE</div>
+          <div class="spec-t">接入 AI 与 MCP</div>
+          <div class="spec-d">本地大模型与 Agent 直连</div>
+        </div>
+      </div>
+
+      <!-- 印刷底条 -->
+      <div class="row-foot">
+        <span>OPEN SOURCE · <span class="foot-hi">LUMINA MAIL</span></span>
+        <span>SWIPE FOR STEP-BY-STEP GUIDE →</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

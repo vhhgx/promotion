@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>V2 Style 3 - Cloud Glass Step Page</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1200px;
+      height: 1600px;
+      overflow: hidden;
+      font-family: "Noto Sans CJK SC", -apple-system, sans-serif;
+      background: #F8F8F5;
+      color: #18181B;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 1600px;
+      padding: 68px 76px 62px;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(920px 620px at 88% 4%, rgba(59, 108, 224, 0.075), transparent 58%),
+        radial-gradient(760px 580px at 10% 94%, rgba(202, 138, 68, 0.055), transparent 60%),
+        linear-gradient(180deg, #FAF9F6 0%, #F4F3EE 100%);
+    }
+
+    /* 顶部轻盈眉标（致敬原图 02/03 的细腻比例） */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 52px;
+    }
+    .pills {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pill {
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .pill.blue {
+      background: rgba(43, 92, 230, 0.075);
+      border: 1px solid rgba(43, 92, 230, 0.2);
+      color: #2651C8;
+    }
+    .pill.soft {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(24, 24, 27, 0.07);
+      color: #52525B;
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
+    }
+    .page-num {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: #A1A1AA;
+      letter-spacing: 1.5px;
+    }
+
+    /* 标题区 */
+    .hero {
+      margin-bottom: 48px;
+    }
+    h1 {
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -1.6px;
+      color: #18181B;
+      margin-bottom: 20px;
+    }
+    .accent { color: #2B5CE6; }
+    .lead {
+      font-size: 27px;
+      font-weight: 400;
+      color: #52525B;
+      line-height: 1.58;
+    }
+
+    /* 苹果文档级纯白磨砂玻璃代码卡片 */
+    .doc-frame {
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 30px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 34px 72px -28px rgba(24, 24, 27, 0.12),
+        0 8px 24px -10px rgba(24, 24, 27, 0.05);
+      margin-bottom: 36px;
+    }
+    .doc-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(24, 24, 27, 0.06);
+      overflow: hidden;
+    }
+    .doc-head {
+      height: 64px;
+      padding: 0 32px;
+      background: #FAF9F7;
+      border-bottom: 1px solid rgba(24, 24, 27, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .file-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: #27272A;
+    }
+    .file-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2B5CE6;
+      opacity: 0.75;
+    }
+    .file-meta {
+      font-size: 17px;
+      color: #A1A1AA;
+      font-weight: 500;
+    }
+
+    .code-area {
+      padding: 30px 0 26px;
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 23px;
+      line-height: 2.02;
+      color: #27272A;
+    }
+    .cline {
+      padding: 2px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cline.hl-blue {
+      background: rgba(43, 92, 230, 0.055);
+      box-shadow: inset 3.5px 0 0 #2B5CE6;
+    }
+    .cline.hl-warm {
+      background: rgba(184, 101, 27, 0.055);
+      box-shadow: inset 3.5px 0 0 #B8651B;
+    }
+    .k { color: #1E40AF; font-weight: 600; }
+    .v { color: #3F3F46; }
+    .s { color: #0F766E; font-weight: 500; }
+
+    .ann {
+      font-family: "Noto Sans CJK SC", sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+    .ann.blue { color: #2B5CE6; }
+    .ann.warm { color: #A65A17; }
+
+    /* 无缝衔接的底部启动命令栏 */
+    .cmd-footer {
+      padding: 22px 34px;
+      background: #FAF9F7;
+      border-top: 1px solid rgba(24, 24, 27, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cmd-text {
+      font-family: "Noto Sans Mono CJK SC", monospace;
+      font-size: 24px;
+      font-weight: 600;
+      color: #18181B;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cmd-prefix {
+      color: #2B5CE6;
+      font-weight: 700;
+    }
+    .cmd-url {
+      font-size: 18px;
+      color: #71717A;
+      font-weight: 500;
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+
+    /* 底部双卡（极度克制的高级感，零廉价 icon） */
+    .bottom-cards {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .b-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(24, 24, 27, 0.06);
+      border-radius: 22px;
+      padding: 30px 32px;
+      box-shadow: 0 12px 30px -16px rgba(24, 24, 27, 0.07);
+    }
+    .b-title {
+      font-size: 25px;
+      font-weight: 700;
+      color: #18181B;
+      margin-bottom: 10px;
+    }
+    .b-desc {
+      font-size: 20px;
+      color: #71717A;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="topbar">
+      <div class="pills">
+        <span class="pill blue">Step 01 · 启动服务</span>
+        <span class="pill soft">Docker Compose</span>
+      </div>
+      <div class="page-num">03 / 06</div>
+    </div>
+
+    <div class="hero">
+      <h1>复制一份配置，<br/>一行命令<span class="accent">直接跑起来</span></h1>
+      <p class="lead">新建目录放入 docker-compose.yml 并执行启动，邮件索引与配置全部留在本地。</p>
+    </div>
+
+    <div class="doc-frame">
+      <div class="doc-card">
+        <div class="doc-head">
+          <div class="file-label">
+            <span class="file-dot"></span>
+            <span>docker-compose.yml</span>
+          </div>
+          <div class="file-meta">YAML · 确认风格后替换为真实配置</div>
+        </div>
+
+        <div class="code-area">
+          <div class="cline"><span><span class="k">services:</span></span></div>
+          <div class="cline"><span>&nbsp;&nbsp;<span class="k">lumina-mail:</span></span></div>
+          <div class="cline"><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">image:</span> <span class="v">your-repo/lumina-mail:latest</span></span></div>
+          <div class="cline"><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">container_name:</span> <span class="v">lumina-mail</span></span></div>
+          <div class="cline"><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">restart:</span> <span class="v">unless-stopped</span></span></div>
+          <div class="cline hl-blue">
+            <span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">ports:</span> <span class="s">["3000:3000"]</span></span>
+            <span class="ann blue">端口冲突只改左侧数字</span>
+          </div>
+          <div class="cline hl-warm">
+            <span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">volumes:</span> <span class="s">["./data:/app/data"]</span></span>
+            <span class="ann warm">本地数据目录，迁移直接打包</span>
+          </div>
+          <div class="cline"><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">environment:</span></span></div>
+          <div class="cline"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- <span class="v">TZ=Asia/Shanghai</span></span></div>
+        </div>
+
+        <div class="cmd-footer">
+          <div class="cmd-text">
+            <span class="cmd-prefix">$</span>
+            <span>docker compose up -d</span>
+          </div>
+          <div class="cmd-url">浏览器打开 http://你的IP:3000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cards">
+      <div class="b-card">
+        <div class="b-title">飞牛 / 群晖图形化部署</div>
+        <div class="b-desc">无需命令行，在 NAS 的 Compose 面板直接粘贴配置点击构建即可运行</div>
+      </div>
+      <div class="b-card">
+        <div class="b-title">轻量常驻 · 零云端中转</div>
+        <div class="b-desc">1 核 1G 即可流畅运行，SQLite 本地存储，彻底掌控邮箱隐私</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
