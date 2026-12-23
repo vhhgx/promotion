@@ -522,6 +522,7 @@ button.danger.armed {
   flex: none;
 }
 .corrupt-banner button {
+  width: auto;
   min-height: 28px;
   height: 28px;
   padding: 0 11px;
@@ -636,8 +637,18 @@ button.danger.armed {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.cat-head h2 {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .blank-page-btn {
-  margin-right: 8px;
+  width: auto;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  margin-right: 4px;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .page-widget-controls {
