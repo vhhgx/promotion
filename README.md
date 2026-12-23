@@ -37,7 +37,9 @@ node server.mjs
 
 ```bash
 npm ci
-npm run dev        # 另开终端保持 node server.mjs 运行，开发站点使用其接口
+npm run dev        # 一键启动后端接口（3456）+ Vite 前端热更新（5173）
+npm start          # 直接启动已构建的正式版（http://127.0.0.1:3456）
+npm run serve      # 构建并启动正式版
 npm run build      # 类型检查并生成 studio/
 npm test           # 模型测试
 npm run test:browser  # 构建后运行，Chrome 测试使用独立临时目录

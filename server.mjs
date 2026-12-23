@@ -468,4 +468,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`\n✨ Orbit Studio is running at http://${HOST}:${PORT}\n`);
+  if (!fs.existsSync(path.join(STUDIO_DIR, 'index.html'))) {
+    console.warn('⚠️ 未检测到 studio/index.html，请先运行 npm run build，或使用 npm run dev 开发启动。');
+  }
 });

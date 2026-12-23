@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "serve": "npm run build && node server.mjs",
     "check": "vue-tsc --noEmit",
     "build": "npm run check && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node --experimental-strip-types tests/browser.mjs"
   },
   "dependencies": {
     "@lucide/vue": "^1.94.0",
