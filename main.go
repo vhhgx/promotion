@@ -43,6 +43,11 @@ func main() {
 	}
 
 	mygo.App.WhenReady(func() {
+		if mcp, err := startMCPServer(srv); err != nil {
+			log.Printf("MCP server unavailable: %v", err)
+		} else {
+			srv.mcp = mcp
+		}
 		opts := mygo.WindowOptions{
 			Title:           "Orbit Studio",
 			URL:             "/",
@@ -67,6 +72,7 @@ func main() {
 			}
 		}
 		win := mygo.NewWindow(opts)
+		srv.setMainWindow(win)
 		win.OnReadyToShow(win.Show)
 		win.OnClosed(func() {
 			// Let any in-flight hidden render finish/abort quickly.
@@ -88,7 +94,14 @@ func main() {
 			}
 		}
 	})
+	mygo.App.OnWillQuit(func(e *mygo.QuitEvent) {
+		srv.shutdown()
+	})
+	mygo.App.OnQuit(func() {
+		srv.shutdown()
+	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
+	srv.shutdown()
 }

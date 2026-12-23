@@ -105,6 +105,22 @@ npm run dev
 | `npm run check` | 仅执行 `vue-tsc --noEmit` 类型检查 |
 | `npm test` | 运行数据模型、自动页码与背景配色单元测试 |
 | `npm run test:browser` | 运行 Playwright 浏览器端到端回归测试 |
+| `npm run templates:export` | 从 `src/catalog.ts` 生成 `resources/templates.json` 模板包（构建前自动执行） |
+
+### 桌面版与本地 MCP（macOS）
+
+桌面版把 Orbit Studio 打包为双击即用的 `Orbit Studio.app`：内置 Go 重写的本地 API 与渲染核心，
+并在应用运行期间于 `http://127.0.0.1:38456/mcp` 提供本地 MCP 服务（Streamable HTTP，随应用启动和退出，
+不常驻后台；端口被占用时顺延 38457–38466，实际地址见
+`~/Library/Application Support/Orbit Studio/mcp.json`）。
+
+- 构建与打包、代码结构、数据位置见 [DESKTOP.md](DESKTOP.md)。
+- AI 使用约定与客户端配置见 [skills/orbit-studio/SKILL.md](skills/orbit-studio/SKILL.md)（已安装到
+  `~/.agents/skills/orbit-studio/`，并在 `~/.claude/skills/` 建了软链）。
+- MCP 工具：`list_templates` / `get_template` / `fill_template` / `patch_draft` /
+  `render_draft` / `save_result` / `import_image`，支持选模板、填槽位、渲染预览与诊断、
+  迭代微调，并把定稿写入作品库。
+- 三个候选示例与对比图见 [demo/](demo/)。
 
 ---
 

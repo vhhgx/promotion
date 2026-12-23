@@ -155,6 +155,11 @@ type appServer struct {
 
 	windowsMu sync.Mutex
 	windows   map[*mygo.Window]struct{}
+
+	tpl      *templateStore
+	mainMu   sync.RWMutex
+	mainWin  *mygo.Window
+	mcp      *mcpServer
 }
 
 func newAppServer(studio embed.FS, resourcesDir, userDataDir string) *appServer {
@@ -179,7 +184,28 @@ func (s *appServer) init() error {
 			return err
 		}
 	}
+	tpl, err := loadTemplates(filepath.Join(s.resDir, "templates.json"))
+	if err != nil {
+		// mygo's build-time client generation runs the binary from a temp
+		// directory without app resources; keep the app usable there and let
+		// the MCP server report a clear error instead.
+		log.Printf("templates bundle unavailable at startup: %v", err)
+	} else {
+		s.tpl = tpl
+	}
 	return nil
+}
+
+func (s *appServer) setMainWindow(w *mygo.Window) {
+	s.mainMu.Lock()
+	s.mainWin = w
+	s.mainMu.Unlock()
+}
+
+func (s *appServer) getMainWindow() *mygo.Window {
+	s.mainMu.RLock()
+	defer s.mainMu.RUnlock()
+	return s.mainWin
 }
 
 func debugf(format string, args ...any) {
@@ -204,6 +230,14 @@ func (s *appServer) untrackWindow(w *mygo.Window) {
 	s.windowsMu.Lock()
 	delete(s.windows, w)
 	s.windowsMu.Unlock()
+}
+
+func (s *appServer) shutdown() {
+	s.closeRenderWindows()
+	if s.mcp != nil {
+		s.mcp.stop()
+		s.mcp = nil
+	}
 }
 
 func (s *appServer) closeRenderWindows() {
@@ -782,7 +816,20 @@ const waitRenderScript = `(async () => {
   return 'fonts=' + document.fonts.status + ' images=' + imgs.length + ' broken=' + broken + ' size=' + window.innerWidth + 'x' + window.innerHeight + ' dpr=' + window.devicePixelRatio;
 })()`
 
+type renderCapture struct {
+	PNG  []byte
+	Diag *diagReport
+}
+
 func (s *appServer) renderPNG(html string) ([]byte, error) {
+	res, err := s.captureHTML(html, false)
+	if err != nil {
+		return nil, err
+	}
+	return res.PNG, nil
+}
+
+func (s *appServer) captureHTML(html string, withDiag bool) (*renderCapture, error) {
 	s.renderMu.Lock()
 	defer s.renderMu.Unlock()
 
@@ -856,6 +903,11 @@ func (s *appServer) renderPNG(html string) ([]byte, error) {
 		time.Sleep(200 * time.Millisecond)
 	}
 
+	var diag *diagReport
+	if withDiag {
+		diag = s.measureRenderWindow(win)
+	}
+
 	type capRes struct {
 		data []byte
 		err  error
@@ -879,7 +931,44 @@ func (s *appServer) renderPNG(html string) ([]byte, error) {
 		return nil, errors.New("截图为空")
 	}
 	debugf("captured %d bytes", len(res.data))
-	return normalizePNG(res.data)
+	pngData, err := normalizePNG(res.data)
+	if err != nil {
+		return nil, err
+	}
+	return &renderCapture{PNG: pngData, Diag: diag}, nil
+}
+
+func (s *appServer) measureRenderWindow(win *mygo.Window) *diagReport {
+	diag := &diagReport{OK: false, Issues: []diagIssue{}}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		v, err := win.Page().Eval(diagScript)
+		if err != nil {
+			diag.Issues = append(diag.Issues, diagIssue{Severity: "warning", Type: "diagnostics_failed", Message: "渲染诊断脚本执行失败: " + err.Error()})
+			debugf("diag eval err: %v", err)
+			return
+		}
+		data, err := json.Marshal(v)
+		if err != nil {
+			return
+		}
+		var parsed diagReport
+		if err := json.Unmarshal(data, &parsed); err != nil {
+			debugf("diag decode err: %v", err)
+			return
+		}
+		if parsed.Issues == nil {
+			parsed.Issues = []diagIssue{}
+		}
+		*diag = parsed
+	}()
+	select {
+	case <-done:
+	case <-time.After(15 * time.Second):
+		diag.Issues = append(diag.Issues, diagIssue{Severity: "warning", Type: "diagnostics_timeout", Message: "渲染诊断超时"})
+	}
+	return diag
 }
 
 func normalizePNG(data []byte) ([]byte, error) {

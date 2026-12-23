@@ -20,6 +20,16 @@ function html(slide: Slide, page: number, count: number) {
     '</body></html>'
   )
 }
+// Local MCP bridge: the Go backend asks the main window for render-ready HTML
+// for a draft slide, reusing the same Scene + fonts pipeline as UI export.
+declare global {
+  interface Window {
+    __orbitRenderHTML?: (slide: Slide, page: number, count: number) => string
+  }
+}
+if (typeof window !== 'undefined') {
+  window.__orbitRenderHTML = (slide, page, count) => html(slide, page, count)
+}
 export async function exportPages(all: boolean) {
   if (busy.value) return
   const list = clone(slides.value),
