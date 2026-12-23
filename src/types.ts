@@ -88,12 +88,20 @@ export interface Item {
   knobPad?: number
   icon?: string
 }
+export interface GridPattern {
+  enabled: boolean
+  style: 'lines' | 'dots'
+  size: number
+  color: string
+  opacity: number
+}
 export interface Slide {
   id: string
   name: string
   templateId: string
   background: string
   showGrid: boolean
+  gridPattern?: GridPattern
   elements: Item[]
   stash?: Item[]
 }

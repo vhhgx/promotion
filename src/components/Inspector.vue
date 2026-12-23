@@ -35,7 +35,7 @@ import {
 import { flat, fresh, pageText, PAGE_FORMATS, formatPageNumber } from '../model'
 import { iconLabel, isLucideIcon, lucideComponent } from '../lucideIcons'
 import FontPicker from './FontPicker.vue'
-import { SHADOW_PRESETS } from '../templates'
+import { BG_PRESETS, SHADOW_PRESETS } from '../templates'
 import type { Item, PageFormat } from '../types'
 import Num from './Num.vue'
 import Paint from './Paint.vue'
@@ -71,6 +71,25 @@ const effects = [
 ]
 const typed = computed(() => n.value?.type === 'text' || n.value?.type === 'code')
 const line = computed(() => ['arrow', 'brush', 'line'].includes(n.value?.kind || ''))
+function toggleGridPattern(enabled: boolean) {
+  if (!enabled) {
+    if (slide.value.gridPattern) slide.value.gridPattern.enabled = false
+    return
+  }
+  if (!slide.value.gridPattern) {
+    const preset = BG_PRESETS.find((p) => p.css === slide.value.background)
+    const dark = preset ? /^#(?:fff|f5)/i.test(preset.palette.title) : false
+    slide.value.gridPattern = {
+      enabled: true,
+      style: 'lines',
+      size: 40,
+      color: dark ? '#ffffff' : '#5b668c',
+      opacity: dark ? 0.14 : 0.16,
+    }
+  } else {
+    slide.value.gridPattern.enabled = true
+  }
+}
 function toggleAuto(i: Item) {
   if (i.autoPage) {
     i.text = pageText(i, index.value + 1, slides.value.length)
@@ -216,9 +235,52 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
         <section class="section">
           <h4>页面设置</h4>
           <label class="check toggle-grid"
-            ><Grid2x2 />显示网格 <span class="context">仅编辑时</span
+            ><Grid2x2 />对齐参考网格 <span class="context">仅编辑时</span
             ><input type="checkbox" v-model="slide.showGrid"
           /></label>
+          <label class="check toggle-grid"
+            ><Grid2x2 />背景网格底纹 <span class="context">导出可见</span
+            ><input
+              type="checkbox"
+              :checked="!!slide.gridPattern?.enabled"
+              @change="toggleGridPattern(($event.target as HTMLInputElement).checked)"
+          /></label>
+          <div v-if="slide.gridPattern?.enabled" class="grid-pattern-controls">
+            <div class="segments">
+              <button
+                :class="{ active: slide.gridPattern.style === 'lines' }"
+                @click="slide.gridPattern.style = 'lines'"
+              >
+                方格线
+              </button>
+              <button
+                :class="{ active: slide.gridPattern.style === 'dots' }"
+                @click="slide.gridPattern.style = 'dots'"
+              >
+                点阵
+              </button>
+            </div>
+            <div class="fields">
+              <Num
+                label="网格间距"
+                prefix="间距"
+                unit="px"
+                :min="12"
+                :max="160"
+                v-model="slide.gridPattern.size"
+              />
+              <Num
+                label="网格不透明度"
+                prefix="透明"
+                percent
+                :min="0.02"
+                :max="1"
+                :step="0.02"
+                v-model="slide.gridPattern.opacity"
+              />
+            </div>
+            <Paint label="底纹颜色" v-model="slide.gridPattern.color" />
+          </div>
           <div class="row-field">
             统一字体<FontPicker
               label="选择整页字体"

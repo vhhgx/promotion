@@ -664,6 +664,16 @@ button.danger.armed {
   width: 100%;
   justify-content: center;
 }
+.grid-pattern-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
 .addthumb {
   border: 1px dashed #cbd1e0;
   box-shadow: none;
