@@ -28,8 +28,8 @@ GOTOOLCHAIN=go1.27.5 ~/go/bin/mygo build
 以及 `mygo.json` 的 `resources` 清单（`assets/`、`output/`）作为应用资源打包。
 
 模板包由 `scripts/export-templates.mjs` 在构建前生成（`npm run templates:export`）：
-读取 `src/catalog.ts` 的 `sets` / `singles`，导出 8 套系列模板（每套 5 页）与 56 个单页模板
-共 64 套、96 页 Slide JSON、1082 个槽位到 `resources/templates.json`。每个模板带
+读取 `src/catalog.ts` 的 `sets` / `singles`，导出 10 套系列模板（每套 5 页）与 56 个单页模板
+共 66 套、106 页 Slide JSON、1245 个槽位到 `resources/templates.json`。每个模板带
 `id / name / category / kind / purpose / description / tags / palette / pages / slides / slots`；
 槽位包含稳定可读的 slot id（如 `p1-title`、`p1-title-accent`、`p2-step-desc`）、默认值、
 `maxChars` / `maxLines` 与字号/字重/行高/对齐等约束。若要更新模板，改 `src/` 后重新
@@ -81,6 +81,9 @@ Windows 安装包由 NSIS（`makensis`）生成。`mygo` 只在 Windows 上自�
 - `diagnostics.go`：在隐藏渲染窗口内运行的 DOM 诊断脚本与诊断结构（文字换行/溢出/裁切、
   图层越界、破图/缺图），`backend.go` 的 `captureHTML` 在隐藏窗口截图前执行。
 - `scripts/export-templates.mjs`：构建期模板包生成脚本。
+- `src/series/shangque.ts` / `src/series/flownote.ts`：两套去 Koi 化的中性系列模板
+  （山雀书店 · 2026 年度小报、FlowNote · 新品发布），默认插画与产品示意图位于 `assets/bookstore-*.png`、
+  `assets/flownote-*.png`。
 - `src/download.ts`：桌面版下载改为先 `fetch` 成 Blob 再保存（WebKit 无法直接从
   `mygo://` 链接带 `download` 属性下载）；`src/export.ts` 与 `src/components/Gallery.vue`
   已接入。

@@ -9,6 +9,8 @@ import { bentoSet } from './series/bento.ts'
 import { retroSet } from './series/retro.ts'
 import { peachSet, peachPalette } from './series/peach.ts'
 import { auroraSet, auroraPalette } from './series/aurora.ts'
+import { shangqueSet } from './series/shangque.ts'
+import { flownoteSet } from './series/flownote.ts'
 import { withBackground, type BackgroundPreset } from './background.ts'
 import { singlePages, type Purpose } from './singlePages.ts'
 import { refCovers } from './refCovers.ts'
@@ -91,6 +93,24 @@ const series = [
     kind: '新品推广',
     build: auroraSet,
     ...auroraPalette,
+  },
+  {
+    name: '山雀书店 · 2026 年度小报',
+    purposes: ['图文', '数据', '清单', '图文', '收尾'],
+    kind: '年度回顾',
+    build: shangqueSet,
+    title: '#FAF6EC',
+    body: '#D4E8D9',
+    accent: '#F2CC7E',
+  },
+  {
+    name: 'FlowNote · 新品发布',
+    purposes: ['图文', '图文', '清单', '步骤', '收尾'],
+    kind: '新品发布',
+    build: flownoteSet,
+    title: '#0F172A',
+    body: '#475569',
+    accent: '#2563EB',
   },
 ] as const
 export const sets: TemplateEntry[] = series.map(({ name, kind, build, title, body, accent }) => {

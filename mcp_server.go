@@ -447,7 +447,7 @@ func (m *mcpServer) buildTools() []map[string]any {
 				"category": propStr("分类过滤：系列 / 封面 / 内页（也接受 成套）"),
 				"kind":     propStr("类型过滤，例如 封面 / 内页 / 上手教程 / 品牌介绍"),
 				"purpose":  propStr("用途过滤：目录/图文/步骤/清单/对比/数据/观点/问答/收尾"),
-				"limit":    map[string]any{"type": "integer", "description": "返回上限，默认 64"},
+				"limit":    map[string]any{"type": "integer", "description": "返回上限，默认 200"},
 			}, nil),
 		},
 		{
@@ -735,7 +735,7 @@ func (m *mcpServer) toolListTemplates(args map[string]any) callResult {
 	}
 	kind := strings.ToLower(argString(args, "kind"))
 	purpose := strings.ToLower(argString(args, "purpose"))
-	limit := 64
+	limit := 200
 	if v, ok := args["limit"]; ok {
 		if n, ok := parseIntArg(v); ok && n > 0 && n <= 200 {
 			limit = n

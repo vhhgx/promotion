@@ -58,7 +58,7 @@ enabled = true
 ## 工作流约定
 
 1. **理解主题**：先想清楚主题、受众、平台和想强调的一句话；不确定的偏好可以只问最少的必要问题，或直接给出差异化方向。
-2. **选模板**：调用 `list_templates`，按风格/用途挑 2–3 套差异明显的模板（可用 `category` / `purpose` / `query` 过滤）。常用 8 套系列：蓝调手册 `set-blue`、黑金典藏 `set-v8-obsidian-gold`、手帐笔记 `set-v5-notion-sketch`、功能速览 `set-v8-bento-4grid`、复古桌面 `set-v8-retro-mac`、蜜桃奶油 `set-v8-soft-pink-cream`、瑞士网格 `set-v7-swiss-blueprint`、极光蓝紫 `set-v7-glass-gradient`。
+2. **选模板**：调用 `list_templates`，按风格/用途挑 2–3 套差异明显的模板（可用 `category` / `purpose` / `query` 过滤）。常用 10 套系列：蓝调手册 `set-blue`、黑金典藏 `set-v8-obsidian-gold`、手帐笔记 `set-v5-notion-sketch`、功能速览 `set-v8-bento-4grid`、复古桌面 `set-v8-retro-mac`、蜜桃奶油 `set-v8-soft-pink-cream`、瑞士网格 `set-v7-swiss-blueprint`、极光蓝紫 `set-v7-glass-gradient`，以及两套去 Koi 化的中性样板：山雀书店 · 2026 年度小报 `set-yearbook-shangque`、FlowNote · 新品发布 `set-launch-flownote`。
 3. **看槽位与预览**：对候选模板调用 `get_template`，读清每个 slot 的 `id`、默认值、`maxChars` / `maxLines` / 字号范围，并参考返回的预览图。只改需要的槽位，不要把整套占位文案留在成图里。
 4. **生成草稿**：调用 `fill_template({ templateId, values })`。文字槽位传字符串或 `{ text, fontSize, color, fontWeight, lineHeight, letterSpacing, textAlign, highlightColor, highlight }`；图片槽位可传本地图片路径（自动导入素材库），或先 `import_image`；可选 `options.background` / `options.accent` 覆盖模板底色或强调色。检查返回的 `warnings`。
 5. **渲染自评**：调用 `render_draft({ sessionId, pages })`，认真看返回的 720×960 JPEG 预览与每页 `diagnostics`（文字换行/溢出、越界、破图/缺图），对照画面检查层级、留白、对齐和文案是否仍有占位感。

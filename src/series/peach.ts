@@ -27,7 +27,7 @@ export const peachPalette = { title: ink, body: sub, accent: clay }
 const rule = (y: number, c = divider) => line(84, y, 1032, 2, c)
 function peachPage(i: number, title: string, items: Item[]) {
   return page('v8-soft-pink-cream', title, paper, [
-    mailBrand(85, 84, ink, clay),
+    mailBrand(85, 84, ink, clay, 'Koi Mail'),
     monoLabel('页码', number(i), 788, 95, 325, ink, { ...right, autoPage: true }),
     ...items,
     rule(1443, '#64392742'),

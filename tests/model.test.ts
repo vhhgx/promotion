@@ -80,7 +80,7 @@ import { newProject, sets, singles, recolor, refCovers } from '../src/catalog.ts
 import { singlePages, purposes } from '../src/singlePages.ts'
 
 test('成套模板每一页都能独立预览，所有模板标识唯一', () => {
-  assert.equal(sets.length, 8)
+  assert.equal(sets.length, 10)
   assert.equal(refCovers.length, 3)
   assert.equal(singles.length, 56)
   const entries = [...sets, ...singles]
@@ -148,6 +148,27 @@ test('每套的五页有独立内容、图层和自动页码，默认新稿与�
     sets[0].slides.map((s) => s.name),
   )
   assert.ok(draft.slides.every((s) => !allIds.has(s.id)))
+})
+
+test('中性系列样板无 Koi 残留，旧固定装饰已改为中性文字', () => {
+  for (const id of ['set-yearbook-shangque', 'set-launch-flownote']) {
+    const entry = sets.find((s) => s.id === id)!
+    assert.ok(entry)
+    assert.equal(entry.slides.length, 5)
+    assert.doesNotMatch(JSON.stringify(entry.slides), /koi/i)
+    const images = entry.slides.flatMap((s) => flat(s.elements).filter((n) => n.type === 'image'))
+    assert.ok(images.length >= 5)
+    for (const image of images) {
+      assert.match(image.imageUrl || '', /^\/assets\/(bookstore|flownote)-/)
+    }
+  }
+  for (const id of ['v5-forest-cream', 'v8-bento-4grid']) {
+    const slide = fromTemplate(id)
+    const fixed = flat(slide.elements).filter(
+      (n) => n.type === 'text' && (n.autoPage || n.locked || n.hidden || n.role === 'backdrop'),
+    )
+    assert.ok(fixed.every((n) => !/koi/i.test(n.text || '')), id)
+  }
 })
 
 test('单页包含精选封面（含 3 款参考封面）与去重后的通用内页，内页按用途归类', () => {
