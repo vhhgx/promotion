@@ -1,5 +1,7 @@
 node_modules/
 .vite/
+.mygo/
+build/
 *.log
 *.zip
 output/exports/

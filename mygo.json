@@ -1,0 +1,17 @@
+{
+  "name": "Orbit Studio",
+  "slug": "orbit-studio",
+  "identifier": "com.xinbao.orbitstudio",
+  "version": "4.0.0",
+  "copyright": "Orbit Studio",
+  "buildCommand": "npm run build",
+  "frontendDist": "studio",
+  "out": "build",
+  "resources": ["assets", "output"],
+  "macos": {
+    "dmgTitle": "Orbit Studio",
+    "infoPlist": {
+      "LSApplicationCategoryType": "public.app-category.graphics-design"
+    }
+  }
+}

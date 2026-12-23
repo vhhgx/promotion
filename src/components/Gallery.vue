@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Download, Trash2, ChevronLeft, ChevronRight, X, RefreshCw } from '@lucide/vue'
 import { gallery, reload, api, toast, apply, keep } from '../store'
+import { download } from '../download'
 import { TEMPLATES } from '../templates'
 import type { Artwork } from '../types'
 const filter = ref('全部'),
@@ -45,6 +46,13 @@ async function del(i: Artwork) {
   }
 }
 const title = (i: Artwork) => i.title.replace(/^V\d+-\w+\s*/, '')
+async function save(i: Artwork) {
+  try {
+    await download(i.url, i.filename)
+  } catch {
+    toast('下载失败')
+  }
+}
 </script>
 <template>
   <section class="gallery">
@@ -74,7 +82,7 @@ const title = (i: Artwork) => i.title.replace(/^V\d+-\w+\s*/, '')
             :title="armedDeleteId === i.id ? '再次点击确认删除' : '删除'"
           >
             <Trash2 /><template v-if="armedDeleteId === i.id">确认</template></button
-          ><a :href="i.url" :download="i.filename" title="下载"><Download /></a>
+          ><a :href="i.url" @click.prevent="save(i)" title="下载"><Download /></a>
         </div>
       </article>
     </div>
@@ -85,7 +93,7 @@ const title = (i: Artwork) => i.title.replace(/^V\d+-\w+\s*/, '')
         <img :src="current.url" alt="" />
         <div class="inline">
           <button v-if="current.templateId" @click="apply(current.templateId)">套用模板</button
-          ><a :href="current.url" :download="current.filename">下载原图</a>
+          ><a :href="current.url" @click.prevent="save(current)">下载原图</a>
         </div>
       </div>
       <button @click="step(1)"><ChevronRight /></button>
