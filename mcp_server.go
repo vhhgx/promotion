@@ -23,6 +23,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo"
 	xdraw "golang.org/x/image/draw"
 )
 
@@ -43,8 +44,8 @@ type mcpServer struct {
 	url      string
 	started  time.Time
 
-	stateMu sync.Mutex
-	mu      sync.Mutex
+	stateMu  sync.Mutex
+	mu       sync.Mutex
 	sessions map[string]time.Time
 	drafts   map[string]*draftSession
 	tools    []map[string]any
@@ -233,6 +234,8 @@ const mcpInstructions = `Orbit Studio 本地模板与渲染 MCP（运行在用�
 3. 调用 fill_template（templateId + values）创建草稿会话；values 以槽位 id 为键：文字槽位传字符串或 {text, 样式...}，图片槽位传本地文件路径（也可先 import_image）。
 4. 调用 render_draft 渲染：返回每页 720×960 JPEG 预览、完整 PNG 路径与 diagnostics（文字溢出/换行/越界/缺图）。根据诊断与预览自评，用 patch_draft 微调，最多迭代 1–2 轮。
 5. 最后输出 1 个最佳或 3 个差异明显的候选（每候选至少封面+1 内页），附 PNG 路径与一句风格说明；确认后用 save_result 写入作品库。
+6. 需要用户继续手工改字/换图时，调用 open_in_editor(sessionId, page?) 把草稿完整载入编辑器并置前主窗口，同时输出可备份的 .orbit 工程文件；只想拿工程文件用 export_project(sessionId, filename?, outputPath?)。
+7. .orbit 是自包含工程包（ZIP：project.json + 引用的 uploads 素材在 assets/ + manifest.json 区分素材），可在编辑器「导出 → 导入工程」导入继续编辑。
 文案要自然、有具体信息，不堆砌形容词和 AI 味；严格遵守 maxChars / 字号约束。`
 
 func (m *mcpServer) handlePost(w http.ResponseWriter, r *http.Request) {
@@ -423,8 +426,12 @@ func schemaObj(props map[string]any, required []string) map[string]any {
 	return s
 }
 
-func propStr(desc string) map[string]any { return map[string]any{"type": "string", "description": desc} }
-func propBool(desc string) map[string]any { return map[string]any{"type": "boolean", "description": desc} }
+func propStr(desc string) map[string]any {
+	return map[string]any{"type": "string", "description": desc}
+}
+func propBool(desc string) map[string]any {
+	return map[string]any{"type": "boolean", "description": desc}
+}
 func propIntArr(desc string) map[string]any {
 	return map[string]any{"type": "array", "items": map[string]any{"type": "integer"}, "description": desc}
 }
@@ -461,8 +468,8 @@ func (m *mcpServer) buildTools() []map[string]any {
 			"inputSchema": schemaObj(map[string]any{
 				"templateId": propStr("模板 id"),
 				"values": map[string]any{
-					"type":        "object",
-					"description": "slotId -> 文字（字符串或 {text, 样式...}）或图片（本地路径或 {path, fit, focusX, focusY}）",
+					"type":                 "object",
+					"description":          "slotId -> 文字（字符串或 {text, 样式...}）或图片（本地路径或 {path, fit, focusX, focusY}）",
 					"additionalProperties": true,
 				},
 				"options": map[string]any{
@@ -505,6 +512,25 @@ func (m *mcpServer) buildTools() []map[string]any {
 				"page":      map[string]any{"type": "integer", "description": "要保存的页码，默认 1"},
 				"pages":     propIntArr("要保存的多个页码；给出时忽略 page"),
 				"filename":  propStr("保存文件名（不含扩展名），默认模板名"),
+			}, []string{"sessionId"}),
+		},
+		{
+			"name":        "open_in_editor",
+			"title":       "把草稿载入编辑器并输出工程文件",
+			"description": "把草稿会话（sessionId）完整转成可编辑 Project 推入运行中的 Orbit Studio 编辑器（可指定 page，默认第 1 页），自动切页、重置撤销历史并把旧工程备份到本机恢复键，同时把主窗口置前显示。还会把该草稿打包成自包含 .orbit 工程文件写到用户数据目录 projects/<sessionId>.orbit（/assets/uploads/ 素材打进包，内置素材只记入 manifest）。返回 sessionId、page、工程文件路径、素材数与前端载入结果；失败时返回明确错误（含工程文件是否已写出）。",
+			"inputSchema": schemaObj(map[string]any{
+				"sessionId": propStr("草稿 sessionId（fill_template 返回）"),
+				"page":      map[string]any{"type": "integer", "description": "载入后切到的页码（1-based），默认 1"},
+			}, []string{"sessionId"}),
+		},
+		{
+			"name":        "export_project",
+			"title":       "导出 .orbit 工程文件",
+			"description": "把草稿会话（sessionId）打包成自包含 .orbit 工程文件（ZIP：project.json + assets/ 素材 + manifest.json），不打开编辑器也不渲染 PNG。默认写到用户数据目录 projects/<filename>.orbit；outputPath 可指定绝对路径或以 ~/ 开头，但只允许 Orbit Studio 用户数据目录或 ~/Downloads 下且以 .orbit 结尾。返回绝对路径、文件大小、素材数与素材清单（含内置素材）。",
+			"inputSchema": schemaObj(map[string]any{
+				"sessionId":  propStr("草稿 sessionId"),
+				"filename":   propStr("默认输出文件名（不含扩展名），默认 sessionId；写到用户数据目录 projects/ 下"),
+				"outputPath": propStr("可选：完整输出路径（绝对路径或 ~/...），仅允许用户数据目录或 ~/Downloads 下，扩展名 .orbit"),
 			}, []string{"sessionId"}),
 		},
 		{
@@ -551,6 +577,10 @@ func (m *mcpServer) callTool(name string, args map[string]any) map[string]any {
 		res = m.toolRenderDraft(args)
 	case "save_result":
 		res = m.toolSaveResult(args)
+	case "open_in_editor":
+		res = m.toolOpenInEditor(args)
+	case "export_project":
+		res = m.toolExportProject(args)
 	case "import_image":
 		res = m.toolImportImage(args)
 	default:
@@ -835,8 +865,8 @@ func (m *mcpServer) toolGetTemplate(args map[string]any) callResult {
 		"previews":  previewInfo,
 		"slotCount": len(slots),
 		"valueGuide": map[string]any{
-			"text":  "字符串，或 {\"text\":\"新文案\",\"fontSize\":96,\"color\":\"#111\",\"fontWeight\":800,\"lineHeight\":1.2,\"letterSpacing\":0,\"textAlign\":\"center\",\"highlightColor\":\"#2563EB\"}；超出 constraints 的值会被限制并给出 warnings，超 maxChars/maxLines 仍会应用但会在 render_draft 诊断中提示。",
-			"image": "本地图片绝对路径（或 ~/...），或 {\"path\":\"/abs/a.png\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50}；也可传已有 /assets/ 路径或先 import_image 得到 /assets/uploads/...。",
+			"text":    "字符串，或 {\"text\":\"新文案\",\"fontSize\":96,\"color\":\"#111\",\"fontWeight\":800,\"lineHeight\":1.2,\"letterSpacing\":0,\"textAlign\":\"center\",\"highlightColor\":\"#2563EB\"}；超出 constraints 的值会被限制并给出 warnings，超 maxChars/maxLines 仍会应用但会在 render_draft 诊断中提示。",
+			"image":   "本地图片绝对路径（或 ~/...），或 {\"path\":\"/abs/a.png\",\"fit\":\"cover\",\"focusX\":50,\"focusY\":50}；也可传已有 /assets/ 路径或先 import_image 得到 /assets/uploads/...。",
 			"options": "fill_template/patch_draft 可选 options: {\"background\":\"CSS 背景\", \"accent\":\"#hex\"}",
 		},
 		"next": "调用 fill_template(templateId, values) 创建草稿，再 render_draft(sessionId) 查看预览与诊断。",
@@ -1764,18 +1794,137 @@ func (m *mcpServer) toolSaveResult(args map[string]any) callResult {
 			return callResult{Err: fmt.Errorf("写入作品库失败: %w", err), IsErr: true}
 		}
 		saved = append(saved, map[string]any{
-			"page":     p,
-			"path":     outPath,
-			"filename": outName,
-			"title":    strings.TrimSuffix(outName, filepath.Ext(outName)),
-			"url":      "/output/exports/" + pathEscapeSegment(outName),
-			"sizeKB":   int(math.Round(float64(len(data)) / 1024)),
+			"page":      p,
+			"path":      outPath,
+			"filename":  outName,
+			"title":     strings.TrimSuffix(outName, filepath.Ext(outName)),
+			"url":       "/output/exports/" + pathEscapeSegment(outName),
+			"sizeKB":    int(math.Round(float64(len(data)) / 1024)),
 			"inGallery": true,
 		})
 	}
 	return callResult{Data: map[string]any{
 		"saved": saved,
 		"note":  "已复制进作品库（我的导出），打开 Orbit Studio 作品库即可看到，可继续下载或删除。",
+	}}
+}
+
+func (m *mcpServer) toolOpenInEditor(args map[string]any) callResult {
+	sid := argString(args, "sessionId")
+	d, err := m.getDraft(sid)
+	if err != nil {
+		return callResult{Err: err, IsErr: true}
+	}
+	page := 1
+	if raw, ok := args["page"]; ok && raw != nil {
+		n, ok := parseIntArg(raw)
+		if !ok {
+			return callResult{Err: errors.New("page 必须是整数页码（1-based）"), IsErr: true}
+		}
+		page = n
+	}
+	if page < 1 || page > len(d.Slides) {
+		return callResult{Err: fmt.Errorf("page=%d 超出范围 1-%d", page, len(d.Slides)), IsErr: true}
+	}
+	zipBytes, manifest, project, err := m.buildDraftOrbit(d, page-1)
+	if err != nil {
+		return callResult{Err: err, IsErr: true}
+	}
+	if err := os.MkdirAll(m.app.projectDir, 0o755); err != nil {
+		return callResult{Err: fmt.Errorf("无法创建工程目录: %w", err), IsErr: true}
+	}
+	projectPath := filepath.Join(m.app.projectDir, orbitSessionFileName(d.ID))
+	if err := writeOrbitFileAtomic(projectPath, zipBytes); err != nil {
+		return callResult{Err: fmt.Errorf("写入工程文件失败: %w", err), IsErr: true}
+	}
+	pushRes, err := m.app.openProjectInEditor(project)
+	if err != nil {
+		return callResult{
+			Err:   fmt.Errorf("工程文件已保存到 %s，但推入编辑器失败: %w", projectPath, err),
+			IsErr: true,
+			Data: map[string]any{
+				"sessionId":   d.ID,
+				"projectPath": projectPath,
+				"path":        projectPath,
+				"assetCount":  len(manifest.Assets),
+				"saved":       true,
+			},
+		}
+	}
+	m.app.focusMainWindow()
+	return callResult{Data: map[string]any{
+		"ok":                true,
+		"sessionId":         d.ID,
+		"templateId":        d.TemplateID,
+		"title":             manifest.Title,
+		"revision":          d.Revision,
+		"page":              page,
+		"activeIndex":       page - 1,
+		"pageCount":         len(d.Slides),
+		"projectPath":       projectPath,
+		"path":              projectPath,
+		"sizeBytes":         len(zipBytes),
+		"sizeKB":            int(math.Round(float64(len(zipBytes)) / 1024)),
+		"assetCount":        len(manifest.Assets),
+		"assets":            manifest.Assets,
+		"builtinAssetCount": len(manifest.BuiltinAssets),
+		"builtinAssets":     manifest.BuiltinAssets,
+		"editor":            pushRes,
+		"note":              "草稿已载入 Orbit Studio 编辑器，可继续改字/换图/导出；旧工程已备份到本机恢复键，.orbit 工程文件已写入 projectPath。",
+	}}
+}
+
+func (m *mcpServer) toolExportProject(args map[string]any) callResult {
+	sid := argString(args, "sessionId")
+	d, err := m.getDraft(sid)
+	if err != nil {
+		return callResult{Err: err, IsErr: true}
+	}
+	zipBytes, manifest, _, err := m.buildDraftOrbit(d, 0)
+	if err != nil {
+		return callResult{Err: err, IsErr: true}
+	}
+	outputPath := argString(args, "outputPath")
+	var target string
+	if outputPath != "" {
+		target, err = resolveAllowedOrbitPath(outputPath, m.userDir)
+		if err != nil {
+			return callResult{Err: err, IsErr: true}
+		}
+	} else {
+		base := argString(args, "filename")
+		if base == "" {
+			base = d.ID
+		}
+		base = stripExtension(base)
+		base = sanitizeName(base, 60)
+		if base == "" {
+			base = "orbit-project"
+		}
+		target = filepath.Join(m.app.projectDir, base+orbitFileExtension)
+	}
+	if err := writeOrbitFileAtomic(target, zipBytes); err != nil {
+		return callResult{Err: fmt.Errorf("写入工程文件失败: %w", err), IsErr: true}
+	}
+	return callResult{Data: map[string]any{
+		"ok":                true,
+		"sessionId":         d.ID,
+		"templateId":        d.TemplateID,
+		"title":             manifest.Title,
+		"revision":          d.Revision,
+		"format":            manifest.Format,
+		"formatVersion":     manifest.FormatVersion,
+		"pageCount":         len(d.Slides),
+		"projectPath":       target,
+		"path":              target,
+		"filename":          filepath.Base(target),
+		"sizeBytes":         len(zipBytes),
+		"sizeKB":            int(math.Round(float64(len(zipBytes)) / 1024)),
+		"assetCount":        len(manifest.Assets),
+		"assets":            manifest.Assets,
+		"builtinAssetCount": len(manifest.BuiltinAssets),
+		"builtinAssets":     manifest.BuiltinAssets,
+		"note":              "自包含 .orbit 工程文件已生成，可在编辑器「导出 → 导入工程」导入继续编辑；/assets/uploads/ 素材已打进包，内置素材只记入 manifest。",
 	}}
 }
 
@@ -1833,6 +1982,69 @@ func encodeJPEGResize(pngData []byte, w, h, quality int) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// openProjectInEditor pushes a full Project JSON into the running editor by
+// calling the frontend helper window.__orbitOpenProject(projectJson). The JSON
+// is embedded as a quoted JS string so large projects transfer safely.
+func (s *appServer) openProjectInEditor(project map[string]any) (map[string]any, error) {
+	win := s.getMainWindow()
+	if win == nil {
+		return nil, errors.New("Orbit Studio 主窗口尚未就绪，请稍后重试")
+	}
+	projectJSON, err := json.Marshal(project)
+	if err != nil {
+		return nil, fmt.Errorf("序列化 Project 失败: %w", err)
+	}
+	quoted, err := json.Marshal(string(projectJSON))
+	if err != nil {
+		return nil, err
+	}
+	code := fmt.Sprintf(`(() => {
+  if (typeof window.__orbitOpenProject !== 'function') return { ok: false, __error: 'helper_not_ready' };
+  try {
+    const res = window.__orbitOpenProject(%s);
+    return res || { ok: false, __error: 'empty_result' };
+  } catch (e) {
+    return { ok: false, __error: String((e && e.message) || e) };
+  }
+})()`, string(quoted))
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	v, err := win.Page().EvalContext(ctx, code)
+	if err != nil {
+		return nil, fmt.Errorf("前端打开工程失败（窗口可能未就绪或已关闭）: %w", err)
+	}
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, errors.New("前端打开工程返回格式异常")
+	}
+	if okVal, _ := m["ok"].(bool); !okVal {
+		msg, _ := m["error"].(string)
+		if msg == "" {
+			msg, _ = m["__error"].(string)
+		}
+		if msg == "" {
+			msg = "未知错误"
+		}
+		if msg == "helper_not_ready" {
+			msg = "前端工程助手尚未就绪（页面可能仍在加载），请稍后重试"
+		}
+		return nil, fmt.Errorf("前端打开工程失败: %s", msg)
+	}
+	debugf("openProjectInEditor project=%d bytes ok title=%v", len(projectJSON), m["title"])
+	return m, nil
+}
+
+func (s *appServer) focusMainWindow() {
+	win := s.getMainWindow()
+	if win == nil {
+		return
+	}
+	mygo.App.Focus()
+	win.Show()
+	win.Restore()
+	win.Focus()
 }
 
 func (s *appServer) slideHTML(slide map[string]any, page, count int) (string, error) {

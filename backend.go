@@ -142,11 +142,12 @@ type fontItem struct {
 }
 
 type appServer struct {
-	studio    fs.FS
-	resDir    string
-	userDir   string
-	uploadDir string
-	exportDir string
+	studio     fs.FS
+	resDir     string
+	userDir    string
+	uploadDir  string
+	exportDir  string
+	projectDir string
 
 	renderMu sync.Mutex
 
@@ -156,10 +157,10 @@ type appServer struct {
 	windowsMu sync.Mutex
 	windows   map[*mygo.Window]struct{}
 
-	tpl      *templateStore
-	mainMu   sync.RWMutex
-	mainWin  *mygo.Window
-	mcp      *mcpServer
+	tpl     *templateStore
+	mainMu  sync.RWMutex
+	mainWin *mygo.Window
+	mcp     *mcpServer
 }
 
 func newAppServer(studio embed.FS, resourcesDir, userDataDir string) *appServer {
@@ -173,13 +174,14 @@ func newAppServer(studio embed.FS, resourcesDir, userDataDir string) *appServer 
 		userDir:     userDataDir,
 		uploadDir:   filepath.Join(userDataDir, "uploads"),
 		exportDir:   filepath.Join(userDataDir, "exports"),
+		projectDir:  filepath.Join(userDataDir, "projects"),
 		renderCache: map[string]string{},
 		windows:     map[*mygo.Window]struct{}{},
 	}
 }
 
 func (s *appServer) init() error {
-	for _, d := range []string{s.uploadDir, s.exportDir} {
+	for _, d := range []string{s.uploadDir, s.exportDir, s.projectDir} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return err
 		}
@@ -667,7 +669,14 @@ func (s *appServer) handleUpload(w http.ResponseWriter, r *http.Request) {
 	if baseName == "" {
 		baseName = "img"
 	}
-	finalName := fmt.Sprintf("%d-%s.%s", time.Now().UnixMilli(), baseName, ext)
+	now := time.Now().UnixMilli()
+	finalName := fmt.Sprintf("%d-%s.%s", now, baseName, ext)
+	for i := 1; ; i++ {
+		if _, err := os.Stat(filepath.Join(s.uploadDir, finalName)); errors.Is(err, os.ErrNotExist) {
+			break
+		}
+		finalName = fmt.Sprintf("%d-%d-%s.%s", now, i, baseName, ext)
+	}
 	if err := os.WriteFile(filepath.Join(s.uploadDir, finalName), data, 0o644); err != nil {
 		writeError(w, 500, err.Error())
 		return

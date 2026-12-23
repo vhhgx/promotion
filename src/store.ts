@@ -16,6 +16,19 @@ import { paletteAt, withBackground, type BackgroundPreset } from './background'
 import { newProject } from './catalog'
 import { fitTransferredText } from './fit'
 import { uid, mkGraphic, mkImage, mkText, makeNew, BG_PRESETS } from './templates'
+import {
+  ORBIT_APP_VERSION,
+  ORBIT_EXTENSION,
+  assetBaseName,
+  buildOrbitArchive,
+  collectAssetReferences,
+  parseOrbitArchive,
+  projectFileTitle,
+  rewriteAssetUrls,
+  validateProject,
+  type OrbitAssetRecord,
+} from './projectFile'
+import { download } from './download'
 
 export const message = ref('')
 let timer: number
@@ -27,7 +40,16 @@ export function toast(msg: string) {
 const key = 'orbit_studio_scene_v4'
 const legacyV4Key = 'lumina_studio_scene_v4'
 const legacyV3Key = 'lumina_studio_scene_v3'
+const backupKey = 'orbit_project_backup_v1'
 export const saved = ref(true)
+export const projectBackupReady = ref(false)
+function refreshBackupReady() {
+  try {
+    projectBackupReady.value = !!localStorage.getItem(backupKey)
+  } catch {
+    projectBackupReady.value = false
+  }
+}
 export const draftCorrupt = ref(false)
 let blocked = false
 let firstVisit = false
@@ -196,6 +218,76 @@ export function nudge(dx: number, dy: number) {
     i.y += dy
   }
 }
+function backupCurrentProject() {
+  try {
+    if (doc.value.slides?.length) localStorage.setItem(backupKey, JSON.stringify(doc.value))
+  } catch {
+    // ignore quota errors; switching still works
+  }
+  refreshBackupReady()
+}
+
+export function loadProject(next: Project, message: string, opts: { backup?: boolean } = {}) {
+  if (opts.backup !== false) backupCurrentProject()
+  blocked = false
+  draftCorrupt.value = false
+  backgroundPreview.value = undefined
+  past.value = []
+  future.value = []
+  editing.value = ''
+  crop.value = false
+  menu.value = undefined
+  drawer.value = ''
+  preview.value = false
+  library.value = false
+  assetPicker.value = false
+  iconPicker.value = false
+  mode.value = 'editor'
+  lastFocus = null
+  lastAt = 0
+  lastNudgeAt = 0
+  doc.value = next
+  last = JSON.stringify(next)
+  save(last)
+  select()
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('orbit:project-loaded'))
+  toast(message)
+}
+
+export function restoreProjectBackup() {
+  try {
+    const raw = localStorage.getItem(backupKey)
+    if (!raw) {
+      toast('没有可恢复的上一个工程')
+      return
+    }
+    const prev = JSON.stringify(doc.value)
+    const next = migrate(validateProject(JSON.parse(raw)))
+    next.activeIndex = Math.max(0, Math.min(next.activeIndex || 0, next.slides.length - 1))
+    loadProject(next, '已恢复上一个工程，当前工程已存入恢复键', { backup: false })
+    try {
+      localStorage.setItem(backupKey, prev)
+    } catch {
+      // ignore
+    }
+    refreshBackupReady()
+  } catch {
+    toast('上一个工程备份无法读取')
+  }
+}
+
+function bytesToDataUrl(data: Uint8Array, name: string): Promise<string> {
+  const ext = (name.split('.').pop() || '').toLowerCase()
+  const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+  const blob = new Blob([new Uint8Array(data)], { type })
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(Error('素材读取失败'))
+    reader.readAsDataURL(blob)
+  })
+}
+
 export function exportProjectJson() {
   const blob = new Blob([JSON.stringify(doc.value, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -208,19 +300,109 @@ export function exportProjectJson() {
   setTimeout(() => URL.revokeObjectURL(url), 10000)
   toast('已导出工程备份文件')
 }
+
+export async function exportOrbitProject() {
+  try {
+    const project = clone(doc.value)
+    const refs = collectAssetReferences(project)
+    const files: Record<string, Uint8Array> = {}
+    for (const url of refs.uploads) {
+      let res: Response
+      try {
+        res = await fetch(url)
+      } catch {
+        throw Error('素材读取失败: ' + assetBaseName(url))
+      }
+      if (!res.ok) throw Error('素材不存在: ' + assetBaseName(url))
+      files[url] = new Uint8Array(await res.arrayBuffer())
+    }
+    const { zip, manifest } = buildOrbitArchive(project, files, {
+      appVersion: ORBIT_APP_VERSION,
+      exportedAt: new Date().toISOString(),
+    })
+    const url = URL.createObjectURL(new Blob([new Uint8Array(zip)], { type: 'application/zip' }))
+    await download(url, projectFileTitle(project.title || 'Orbit') + ORBIT_EXTENSION)
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+    toast('已导出工程文件（素材 ' + manifest.assets.length + ' 个）')
+  } catch (e) {
+    toast('导出工程失败：' + String((e as Error)?.message || e).slice(0, 80))
+  }
+}
+
+async function importProjectJsonData(text: string, fallbackTitle: string) {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw Error('JSON 无法解析')
+  }
+  const next = migrate(validateProject(data))
+  next.activeIndex = Math.max(0, Math.min(next.activeIndex || 0, next.slides.length - 1))
+  loadProject(next, '已导入工程「' + (next.title || fallbackTitle) + '」')
+}
+
+export async function importProjectFile(file: File) {
+  try {
+    const buf = new Uint8Array(await file.arrayBuffer())
+    const isZip =
+      buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && (buf[2] === 0x03 || buf[2] === 0x05 || buf[2] === 0x07)
+    if (!isZip) {
+      const text = new TextDecoder().decode(buf)
+      try {
+        await importProjectJsonData(text, file.name)
+      } catch {
+        toast('工程文件无法解析，请确认是 Orbit Studio .orbit 工程包或 JSON 备份')
+      }
+      return
+    }
+    const parsed = parseOrbitArchive(buf)
+    const uploadRefs = collectAssetReferences(parsed.project).uploads
+    const manifestByPath = new Map<string, OrbitAssetRecord>()
+    const manifestAssets = parsed.manifest?.assets || []
+    for (const entry of manifestAssets) if (entry?.path) manifestByPath.set(entry.path, entry)
+    for (const entry of manifestAssets) {
+      if (entry.kind === 'upload' && entry.path && !parsed.assets.some((a) => a.path === entry.path)) {
+        throw Error('工程包缺少素材: ' + (entry.name || entry.path))
+      }
+    }
+    const mapping: Record<string, string> = {}
+    const uploadedByName = new Map<string, string>()
+    for (const asset of parsed.assets) {
+      const entry = manifestByPath.get(asset.path)
+      if (entry && entry.kind === 'builtin') continue
+      const dataUrl = await bytesToDataUrl(asset.data, asset.name)
+      const { item } = await api<{ item: Asset }>('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: assetBaseName(asset.name), dataUrl }),
+      })
+      assets.value.unshift(item)
+      uploadedByName.set(asset.name, item.url)
+      if (entry?.source) mapping[entry.source] = item.url
+    }
+    for (const url of uploadRefs) {
+      if (mapping[url]) continue
+      const base = assetBaseName(url)
+      const found = uploadedByName.get(base)
+      if (found) mapping[url] = found
+    }
+    for (const url of uploadRefs) {
+      if (!mapping[url]) throw Error('工程包缺少素材: ' + assetBaseName(url))
+    }
+    const rewritten = rewriteAssetUrls(parsed.project, mapping)
+    rewritten.title ||= parsed.manifest?.title || file.name.replace(/\.orbit$/i, '')
+    const next = migrate(validateProject(rewritten))
+    next.activeIndex = Math.max(0, Math.min(next.activeIndex || 0, next.slides.length - 1))
+    loadProject(next, '已导入工程「' + (next.title || file.name) + '」（素材 ' + parsed.assets.length + ' 个）')
+    void reload()
+  } catch (e) {
+    toast('工程文件无法解析：' + String((e as Error)?.message || e).slice(0, 70))
+  }
+}
+
 export async function importProjectJson(file: File) {
   try {
-    const raw = await file.text()
-    const data = JSON.parse(raw) as Project
-    if (!data?.slides?.length || data.slides.some((s) => !Array.isArray(s.elements)))
-      throw Error('工程格式无效')
-    const next = migrate(data)
-    next.activeIndex = Math.max(0, Math.min(next.activeIndex || 0, next.slides.length - 1))
-    blocked = false
-    draftCorrupt.value = false
-    doc.value = next
-    select()
-    toast('已导入工程「' + (next.title || file.name) + '」')
+    await importProjectJsonData(await file.text(), file.name)
   } catch {
     toast('工程文件无法解析，请确认是 Orbit Studio JSON 备份')
   }
@@ -685,6 +867,29 @@ export async function reload() {
     toast('素材或作品加载失败，请检查本地服务')
   }
 }
+declare global {
+  interface Window {
+    __orbitOpenProject?: (
+      project: Project | string,
+    ) => { ok: boolean; title?: string; slideCount?: number; activeIndex?: number; error?: string }
+  }
+}
+if (typeof window !== 'undefined') {
+  window.__orbitOpenProject = (input) => {
+    try {
+      const raw = typeof input === 'string' ? JSON.parse(input) : input
+      const next = migrate(validateProject(raw))
+      next.activeIndex = Math.max(0, Math.min(next.activeIndex || 0, next.slides.length - 1))
+      loadProject(next, '已从 MCP 打开工程「' + (next.title || '未命名') + '」，原工程已备份到恢复键')
+      void reload()
+      return { ok: true, title: next.title, slideCount: next.slides.length, activeIndex: next.activeIndex }
+    } catch (e) {
+      return { ok: false, error: String((e as Error)?.message || e) }
+    }
+  }
+  refreshBackupReady()
+}
+
 export async function upload(file?: File) {
   if (!file) return
   const target = backgroundTarget.value

@@ -84,9 +84,18 @@ Windows 安装包由 NSIS（`makensis`）生成。`mygo` 只在 Windows 上自�
 - `src/download.ts`：桌面版下载改为先 `fetch` 成 Blob 再保存（WebKit 无法直接从
   `mygo://` 链接带 `download` 属性下载）；`src/export.ts` 与 `src/components/Gallery.vue`
   已接入。
+- `src/projectFile.ts`：`.orbit` 自包含工程包的纯函数逻辑（fflate 打包/解包、
+  素材引用收集、manifest、路径重写、安全校验），可在 Node 单元测试中直接跑；
+  `src/store.ts` 负责浏览器端 fetch 素材、下载与导入素材上传。
+- `src/store.ts`：编辑器本地草稿、撤销栈；导出/导入 `.orbit`、旧 `.orbit.json` 备份、
+  切换工程前把旧工程备份到 localStorage 恢复键（`orbit_project_backup_v1`），并挂载
+  `window.__orbitOpenProject(projectJson)` 供 MCP `open_in_editor` 调用。
 - `src/export.ts`：额外挂载 `window.__orbitRenderHTML(slide, page, count)`，复用
   `html()` 与 `Scene.vue` 给 Go 侧 MCP 渲染生成 HTML；`Layer.vue` 增加 `data-type/name/role/flow`
   供诊断使用。
+- `projectfile.go`：Go 侧 `.orbit` 打包（标准库 `archive/zip`），把草稿转换为完整
+  Project 并嵌入 `/assets/uploads/` 素材，供 MCP `open_in_editor` / `export_project`
+  使用。
 - `skills/orbit-studio/SKILL.md`：AI 使用约定与 MCP 客户端配置，已同步安装到
   `~/.agents/skills/orbit-studio/SKILL.md`，并在 `~/.claude/skills/orbit-studio` 建了软链。
 - `mygo.json`：应用配置（名称、标识 `com.xinbao.orbitstudio`、版本、构建命令、资源）。
@@ -113,19 +122,52 @@ Windows 安装包由 NSIS（`makensis`）生成。`mygo` 只在 Windows 上自�
     全部页；返回 720×960 JPEG 预览（`full: true` 时返回完整 PNG）、每页 `diagnostics`
     与完整 PNG 路径（`ai-renders/<sessionId>/pN.png`，不写入作品库）。
   - `save_result`：把已渲染的页复制进作品库 `exports/`（UI 作品库可见），返回路径/URL。
+  - `open_in_editor`：把草稿 sessionId（可带 `page`）完整转成 Project，通过主窗口
+    `Page.Eval` 调用 `window.__orbitOpenProject(projectJson)` 载入编辑器（切页、清空撤销栈、
+    旧工程先备份到 localStorage 恢复键），并把主窗口置前显示；同时把草稿打包成
+    `projects/<sessionId>.orbit` 写到用户数据目录并返回路径、素材数与载入结果。
+  - `export_project`：把草稿 sessionId 打成自包含 `.orbit`（默认 `projects/<filename>.orbit`，
+    可选 `outputPath`，仅允许用户数据目录或 `~/Downloads` 下且以 `.orbit` 结尾），
+    不打开编辑器/不渲染 PNG，返回绝对路径、大小、素材数与 manifest 素材清单。
   - `import_image`：把本地 PNG/JPG/WEBP 导入素材库 `uploads/`，返回 `/assets/uploads/...`。
 - 渲染 HTML 由主窗口 `Page.Eval` 调 `window.__orbitRenderHTML` 生成；隐藏窗口截图前运行
   诊断脚本，渲染窗口通过互斥复用，主窗口未就绪时返回明确错误。
+
+## `.orbit` 工程包格式
+
+编辑器右上角「导出」保留「备份工程 JSON」「导入工程（.orbit / .zip / .json）」，新增
+「导出工程文件 (.orbit)」与导入后「恢复上一个工程」；`.orbit` 是 ZIP 容器，解压即一个文件夹：
+
+```text
+<工程>.orbit
+├── project.json   # 完整 Project：formatVersion/slides/activeIndex/title（结构同 src/types.ts）
+├── manifest.json  # format/app/appVersion/exportedAt/title/slideCount + assets/builtinAssets
+└── assets/        # 工程引用的 /assets/uploads/... 用户素材（保留文件名，重名自动加 hash 前缀）
+```
+
+- `manifest.json` 的 `assets` 记录打进包的 uploads 素材（`kind: "upload"`, `bundled: true`,
+  `path`/`source`/`name`/`bytes`）；`builtinAssets` 记录应用自带的 `/assets/...` 只读素材
+  （`kind: "builtin"`, `bundled: false`），不打包，保证换机器打开时由应用提供。
+- 导出时递归扫描整个 Project 的所有字符串（含嵌套 `children`、`stash`、CSS 背景等）引用
+  的 `/assets/...`；`/assets/uploads/` 素材经 `fetch` 读取后用 fflate 打包，经
+  `download.ts` Blob 下载，兼容 WKWebView。
+- 导入时校验 ZIP 路径安全（拒绝 `..`、绝对路径等）与 `project.json` 结构，把 `assets/`
+  素材逐个经现有 `POST /api/upload` 写入用户 `uploads/`（自动避免覆盖同名文件），按
+  manifest 的 `source → 新 URL` 重写所有引用，再 migrate 后载入编辑器，清空撤销/重做、
+  选区并立即写入 localStorage 自动保存；旧 `.orbit.json` 备份仍可直接导入。
 
 ## 数据位置
 
 - 导出作品：`~/Library/Application Support/Orbit Studio/exports/`
 - 上传素材：`~/Library/Application Support/Orbit Studio/uploads/`
+- MCP 工程文件：`~/Library/Application Support/Orbit Studio/projects/<sessionId>.orbit`
 - MCP 状态：`~/Library/Application Support/Orbit Studio/mcp.json`
 - MCP 草稿会话：`~/Library/Application Support/Orbit Studio/ai-sessions/<sessionId>.json`
 - MCP 渲染完整 PNG：`~/Library/Application Support/Orbit Studio/ai-renders/<sessionId>/pN.png`
 - 模板预览缓存：`~/Library/Application Support/Orbit Studio/previews/`
 - 自动保存的工程（localStorage）：`~/Library/WebKit/com.xinbao.orbitstudio/`
+- 切换工程前的上一个工程备份（localStorage）：键 `orbit_project_backup_v1`，可在
+  「导出 → 恢复上一个工程」恢复
 - 窗口位置：`~/Library/Application Support/Orbit Studio/window-state.json`
 - 下载文件（单页 PNG / ZIP / 工程备份 / 作品库下载）：`~/Downloads/`
 

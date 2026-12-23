@@ -66,4 +66,6 @@ enabled = true
 7. **交付**：默认给出 **1 个最佳**；如果风格差异值得让人选，就给 **3 个差异明显的候选**（每套至少封面 + 1 页内页，可用系列模板精选页）。每个候选给：成图 PNG（用 `save_result` 写入作品库后附路径/URL，或渲染返回的完整 PNG 路径）+ 一句风格说明。人只做选择和反馈，过程调整尽量都用模板参数完成。
 8. **文案标准**：自然、具体、有信息量，像真人写的分享，不堆形容词、不写空洞的 AI 味口号；优先写清楚“是什么 / 为什么 / 怎么做”。严格遵守槽位 `maxChars` / `maxLines`，超限先精简而不是硬塞；不要把品牌名、页脚、页码等装饰槽位改坏。
 9. **保存**：定稿后调用 `save_result({ sessionId, page, filename })` 把完整 PNG 存入 Orbit Studio 作品库（`exports/`，UI 作品库可见），需要多页就分别保存；草稿和迭代产物留在 `ai-renders/`，不会污染作品库。
-10. **兜底**：如果用户想手工微调，保留 Orbit Studio 自带的人工编辑器作兜底；MCP 只负责把候选做到接近成品。
+10. **进编辑器继续改**：用户想在 Orbit Studio 里改字/换图/微调时，调用 `open_in_editor({ sessionId, page? })`：草稿会完整转成可编辑 Project 推入运行中的编辑器（自动切页、置前主窗口、旧工程备份到本机恢复键），同时在用户数据目录 `projects/<sessionId>.orbit` 写一份带素材的自包含工程文件并返回路径。
+11. **导出工程文件（可二次编辑）**：不打开编辑器只想拿工程文件时，调用 `export_project({ sessionId, filename?, outputPath? })` 导出 `.orbit`（ZIP：`project.json` + `assets/` 引用的 `/assets/uploads/` 素材 + `manifest.json` 区分 uploads 与内置素材）。默认写 `~/Library/Application Support/Orbit Studio/projects/<filename>.orbit`；`outputPath` 仅允许用户数据目录或 `~/Downloads` 下且以 `.orbit` 结尾。返回绝对路径、大小与素材数。`.orbit` 可在编辑器右上角「导出 → 导入工程」重新打开继续编辑，旧 `.orbit.json` 备份也仍可导入。
+12. **兜底**：如果用户想手工微调，优先用 `open_in_editor` 把草稿完整载入自带编辑器；MCP 负责把候选做到接近成品，编辑器负责二次编辑与导出 PNG/整套 ZIP/`.orbit`。

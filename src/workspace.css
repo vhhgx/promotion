@@ -503,6 +503,13 @@ body.film-dragging * {
   background: var(--border);
   margin: 4px 6px;
 }
+.popup.export-menu {
+  min-width: 292px;
+}
+.popup.export-menu button {
+  white-space: nowrap;
+  gap: 18px;
+}
 button.danger:hover:not(:disabled),
 button.danger.armed {
   background: rgba(216, 68, 87, 0.14);
