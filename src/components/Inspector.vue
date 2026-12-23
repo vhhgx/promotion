@@ -379,13 +379,12 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
             <div class="fields">
               <Num v-model="n.fontSize" label="字号" unit="px" :min="1" />
               <label class="field"
-                ><select aria-label="字重" v-model="n.fontWeight" :disabled="n.fontFamily === 'KingGothic'">
+                ><select aria-label="字重" v-model="n.fontWeight">
                   <option v-for="(name, k) in weights" :value="300 + k * 100">
                     {{ name }} {{ 300 + k * 100 }}
                   </option>
                 </select></label
               >
-              <p class="hint" v-if="n.fontFamily === 'KingGothic'">该字体仅有单一字重，可用描边加粗。</p>
               <Num label="行高" v-model="n.lineHeight" :min="0.2" percent /><Num
                 label="字距"
                 unit="px"

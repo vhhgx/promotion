@@ -45,7 +45,7 @@ const style = computed<CSSProperties>(() => {
     overflow: n.kind === 'code' || n.type === 'image' ? 'hidden' : 'visible',
     color: n.color,
     fontFamily: fontCss(n.fontFamily),
-    fontWeight: n.fontFamily === 'KingGothic' ? 400 : n.fontWeight,
+    fontWeight: n.fontWeight,
     fontSize: px(n.fontSize ?? 16),
     letterSpacing: px(n.letterSpacing),
     lineHeight: n.lineHeight,

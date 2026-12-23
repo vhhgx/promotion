@@ -74,9 +74,9 @@ try {
   assert.equal(new Set(fonts.items.map((f) => f.family)).size, fonts.items.length)
   await tap('.font-trigger')
   await tap('.inspector-popup .segments button:has-text("内置")')
-  assert.equal(await picker.locator('.font-list button').count(), 6)
+  assert.equal(await picker.locator('.font-list button').count(), 5)
   assert.equal(await get('.font-list button').innerText(), '阿里巴巴普惠体 3.0')
-  assert.equal(await picker.locator('.font-list button span').count(), 6)
+  assert.equal(await picker.locator('.font-list button span').count(), 5)
   if (family) {
     await tap('.inspector-popup .segments button:has-text("本机")')
     const input = get('.font-search input')

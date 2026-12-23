@@ -3,19 +3,16 @@ export const FONT_OPTIONS = [
   {
     id: 'AlibabaPuHuiTi3',
     label: '阿里巴巴普惠体 3.0',
-    css: "'AlibabaPuHuiTi3', 'KingGothic', sans-serif",
-    isKing: false,
+    css: "'AlibabaPuHuiTi3', sans-serif",
   },
-  { id: 'KingGothic', label: '华康金刚黑', css: "'KingGothic', 'AlibabaPuHuiTi3', sans-serif", isKing: true },
   {
     id: 'AlibabaPuHuiTi3Heavy',
     label: '阿里普惠体 · 特粗',
     css: "'AlibabaPuHuiTi3Heavy', 'AlibabaPuHuiTi3', sans-serif",
-    isKing: false,
   },
-  { id: 'NotoSerif', label: '思源宋体（杂志）', css: "'Noto Serif CJK SC', Georgia, serif", isKing: false },
-  { id: 'JBMono', label: 'JetBrains Mono', css: "'JBMono', 'AlibabaPuHuiTi3', monospace", isKing: false },
-  { id: 'NotoSans', label: '思源黑体', css: "'Noto Sans CJK SC', sans-serif", isKing: false },
+  { id: 'NotoSerif', label: '思源宋体（杂志）', css: "'Noto Serif CJK SC', Georgia, serif" },
+  { id: 'JBMono', label: 'JetBrains Mono', css: "'JBMono', 'AlibabaPuHuiTi3', monospace" },
+  { id: 'NotoSans', label: '思源黑体', css: "'Noto Sans CJK SC', sans-serif" },
 ]
 
 export const COLOR_PRESETS = [
