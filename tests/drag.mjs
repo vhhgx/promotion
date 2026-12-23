@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 export async function checkLayerDrag(page) {
   const { keyboard, mouse } = page
-  const layers = () => page.evaluate(() => JSON.parse(localStorage.lumina_studio_scene_v4).slides[0].elements)
+  const layers = () => page.evaluate(() => JSON.parse(localStorage.orbit_studio_scene_v4).slides[0].elements)
   const original = await layers()
   const layer = (index) => page.locator('.paper .scene > .layer').nth(index)
   const title = layer(2)

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 
 const root = path.resolve(import.meta.dirname, '..')
-const dir = await mkdtemp(path.join(tmpdir(), 'lumina-test-'))
+const dir = await mkdtemp(path.join(tmpdir(), 'orbit-test-'))
 let browser, server
 try {
   await copyFile(path.join(root, 'server.mjs'), path.join(dir, 'server.mjs'))
@@ -53,7 +53,7 @@ try {
     await t.fill(value)
     await t.press('Tab')
   }
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.lumina_studio_scene_v4))
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.orbit_studio_scene_v4))
   const scene = '.paper .scene',
     layer = (i) => scene + '>.layer:nth-child(' + i + ')'
   const go = (i) => click('.thumb:nth-child(' + i + ')')
@@ -63,7 +63,7 @@ try {
   picker.on('pageerror', (e) => errors.push(e.message))
   const get = (s) => picker.locator(s).first()
   const tap = (s) => get(s).click()
-  const draft = () => picker.evaluate(() => localStorage.getItem('lumina_studio_scene_v4'))
+  const draft = () => picker.evaluate(() => localStorage.getItem('orbit_studio_scene_v4'))
   const base = 'http://127.0.0.1:' + port
   await picker.goto(base, { waitUntil: 'networkidle' })
   const fonts = await (await picker.request.get(base + '/api/fonts')).json()
@@ -240,9 +240,9 @@ try {
   await click('[title="移除文字描边"]')
   // 保留原有工程的卡片、代码块和 FAQ 图层用例，独立于首次打开的蓝调套版。
   await page.evaluate((inner) => {
-    const data = JSON.parse(localStorage.lumina_studio_scene_v4)
+    const data = JSON.parse(localStorage.orbit_studio_scene_v4)
     data.slides.splice(1, 4, ...inner)
-    localStorage.lumina_studio_scene_v4 = JSON.stringify(data)
+    localStorage.orbit_studio_scene_v4 = JSON.stringify(data)
   }, initial().slides.slice(1))
   await load()
   await go(5)

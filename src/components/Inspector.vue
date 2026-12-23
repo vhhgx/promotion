@@ -215,7 +215,9 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
           <ImageControls v-if="n.type === 'image'" :image="n" />
           <div class="section typography" v-if="typed">
             <h4>{{ n.type === 'code' ? '代码' : '文字' }}</h4>
-            <label v-if="n.autoPage || /\d+\s*[/–]\s*\d+|^LUMINA \/\/ \d+$/.test(n.text || '')" class="check"
+            <label
+              v-if="n.autoPage || /\d+\s*[/–]\s*\d+|^(?:KOI|LUMINA) \/\/ \d+$/.test(n.text || '')"
+              class="check"
               ><input type="checkbox" :checked="n.autoPage" @change="toggleAuto(n)" />自动页码</label
             >
             <label class="field">

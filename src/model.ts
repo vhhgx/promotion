@@ -24,7 +24,7 @@ export function pageText(item: Item, p: number, count: number) {
   return item.autoPage
     ? text
         .replace(/\d+\s*([/–])\s*\d+/, (_, sep) => pad(p) + (sep === '–' ? '–' : ' / ') + pad(count))
-        .replace(/(LUMINA \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
+        .replace(/((?:KOI|LUMINA) \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
     : text
 }
 export const isCopy = (n: Item) => ['text', 'code', 'image'].includes(n.type) && !n.autoPage
@@ -255,7 +255,7 @@ export function expand(n: Item): Item {
     case 'rect':
       return { ...n, borderColor: n.borderColor ?? n.color }
     case 'text':
-      return { ...n, autoPage: /\b0[1-9]\s*[/–]\s*06\b|^LUMINA \/\/ 01$/.test(n.text || '') }
+      return { ...n, autoPage: /\b0[1-9]\s*[/–]\s*06\b|^(?:KOI|LUMINA) \/\/ 01$/.test(n.text || '') }
     default:
       return n
   }
@@ -267,7 +267,7 @@ export function fromTemplate(id: string, name?: string): Slide {
 }
 export function initial(): Project {
   return {
-    title: 'Lumina Mail 自托管教程',
+    title: 'Koi Mail 自托管教程',
     activeIndex: 0,
     slides: [
       ['v6-prism', '封面'],
@@ -288,7 +288,7 @@ export function wrap(items: Item[], bounds: { x: number; y: number; w: number; h
   return box({ ...bounds, children: items })
 }
 export function migrate(project: Project) {
-  project.title ||= 'Lumina Mail 自托管教程'
+  project.title ||= 'Koi Mail 自托管教程'
   for (const s of project.slides) {
     s.name = s.name.replace(/^P\d+\s+/, '')
     const list = s.elements.map(expand)

@@ -55,7 +55,7 @@ export async function exportPages(all: boolean) {
       const url = URL.createObjectURL(
         new Blob([new Uint8Array(zipSync(files, { level: 0 }))], { type: 'application/zip' }),
       )
-      download(url, (doc.value.title || 'Lumina') + '.zip')
+      download(url, (doc.value.title || 'Orbit') + '.zip')
       setTimeout(() => URL.revokeObjectURL(url), 30000)
     }
     toast('已导出 ' + pages.length + ' 张 PNG，并收录到作品库')

@@ -229,9 +229,9 @@ function listAssets() {
   const list = [];
   const isImage = (f) => /\.(png|jpe?g|webp)$/i.test(f);
   const builtinNames = {
-    'ui-workbench.png': 'Lumina 工作台（AI 回顾）',
-    'ui-main.png': 'Lumina 主界面（三栏双语）',
-    'studio-desk-lumina.png': '午后桌面实拍（嵌 Lumina）',
+    'ui-workbench.png': 'Koi Mail 工作台（AI 回顾）',
+    'ui-main.png': 'Koi Mail 主界面（三栏双语）',
+    'studio-desk-lumina.png': '午后桌面实拍（嵌 Koi Mail）',
     'studio-desk-bg.jpg': '午后桌面实拍底图',
   };
 
@@ -401,7 +401,7 @@ const server = http.createServer(async (req, res) => {
       const renderId = crypto.randomBytes(8).toString('hex');
       renderCache.set(renderId, html);
 
-      const safeBase = (filename || 'lumina-card')
+      const safeBase = (filename || 'orbit-card')
         .replace(/\.png$/i, '')
         .replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '_')
         .slice(0, 50);
@@ -467,5 +467,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`\n✨ Lumina Promo Studio is running at http://${HOST}:${PORT}\n`);
+  console.log(`\n✨ Orbit Studio is running at http://${HOST}:${PORT}\n`);
 });

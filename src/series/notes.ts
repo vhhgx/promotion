@@ -29,7 +29,7 @@ function sheet(i: number, name: string, first: string, second: string, content: 
       1350,
       { locked: true, role: 'backdrop' },
     ),
-    text('栏目', 'LUMINA MAIL   /   整理笔记', 161, 91, 806, 31, sky, 700, { fontFamily: mono }),
+    text('栏目', 'KOI MAIL   /   整理笔记', 161, 91, 806, 31, sky, 700, { fontFamily: mono }),
     folio(i, ink, 94),
     group(
       '标题区',

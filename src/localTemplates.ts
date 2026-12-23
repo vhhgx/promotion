@@ -4,10 +4,12 @@ import type { Slide } from './types'
 import { slide, toast } from './store'
 import { clone } from './model'
 import { uid } from './templates'
-const prefix = 'lumina_studio_templates_v1_'
+const prefix = 'orbit_studio_templates_v1_'
+const legacyPrefix = 'lumina_studio_templates_v1_'
 function read<T>(key: string): T[] {
   try {
-    const data = JSON.parse(localStorage.getItem(prefix + key) || '[]')
+    const raw = localStorage.getItem(prefix + key) ?? localStorage.getItem(legacyPrefix + key)
+    const data = JSON.parse(raw || '[]')
     if (Array.isArray(data)) return data
   } catch {
     toast('无法读取本地模板或收藏')

@@ -99,7 +99,7 @@ export const sets: TemplateEntry[] = series.map(({ name, kind, build, title, bod
 })
 
 export function newProject(): Project {
-  return { slides: blueSet(), activeIndex: 0, title: 'Lumina Mail 自托管教程' }
+  return { slides: blueSet(), activeIndex: 0, title: 'Koi Mail 自托管教程' }
 }
 const legacySingleNames: Record<string, { name: string; purpose: Purpose }> = {
   'inner-before-after': { name: '痛点对比红黑榜', purpose: '对比' },

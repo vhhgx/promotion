@@ -58,7 +58,7 @@ export function cover(): Slide {
     '品牌标识',
     [
       logo,
-      text('品牌名称', 'Lumina Mail', 158, 80, 400, 38, ink, 800),
+      text('品牌名称', 'Koi Mail', 158, 80, 400, 38, ink, 800),
       text('栏目标签', 'SELF-HOSTED   /   01', 698, 91, 418, 24, ink, 600, {
         fontFamily: 'JBMono',
         textAlign: 'right',
@@ -160,7 +160,7 @@ function bluePage(i: number, name: string, a: string, b: string, content: Item[]
     n.y = j * 134
   })
   heading.h = 274
-  footer.children![0].text = 'Lumina Mail    /    ' + name
+  footer.children![0].text = 'Koi Mail    /    ' + name
   s.elements = [wave, brand, heading, ...content, footer]
   return s
 }

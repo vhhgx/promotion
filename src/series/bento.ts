@@ -11,7 +11,7 @@ function tile(name: string, x: number, y: number, w: number, h: number, bgColor:
 function block(i: number, name: string, title: string, desc: string, content: Item[]) {
   return page('v8-bento-4grid', name, tint, [
     rect('方标', 70, 79, 41, 41, ink, { radius: 11 }),
-    text('品牌名称', 'Lumina Mail', 129, 72, 686, 42, ink, 800),
+    text('品牌名称', 'Koi Mail', 129, 72, 686, 42, ink, 800),
     folio(i, ink, 76, 829, 301),
     text('主标题', title, 65, 218, 1089, 108, ink, 900, { letterSpacing: -4 }),
     text('简介', desc, 73, 388, 1063, 41, ink, 500),

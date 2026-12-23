@@ -16,7 +16,7 @@ function swissPage(i: number, name: string, a: string, b: string, content: Item[
   const mast = group(
     '手册刊头',
     [
-      text('品牌', 'LUMINA MAIL', 88, 88, 372, 33, black, 900),
+      text('品牌', 'KOI MAIL', 88, 88, 372, 33, black, 900),
       text('栏目', '部署手册     /     ' + name, 446, 94, 470, 27, black, 700),
       text('页码', number(i), 920, 91, 189, 29, black, 700, { fontFamily: mono, ...right, autoPage: true }),
       line(58, 156, 1084, 5, black),
@@ -55,7 +55,7 @@ function swissPage(i: number, name: string, a: string, b: string, content: Item[
     '手册页脚',
     [
       rect('黑底', 57, 1449, 1086, 90, black),
-      text('标记', 'LM   /   SELF-HOSTED', 88, 1473, 503, 30, green, 700, { fontFamily: mono }),
+      text('标记', 'KM   /   SELF-HOSTED', 88, 1473, 503, 30, green, 700, { fontFamily: mono }),
       text(
         '下一节',
         ['启动服务  ↗', '接入邮箱  ↗', '查看来信  ↗', '上线检查  ↗', '检查完成  ✓'][i - 1],

@@ -24,7 +24,9 @@ export function toast(msg: string) {
   clearTimeout(timer)
   timer = window.setTimeout(() => (message.value = ''), 3000)
 }
-const key = 'lumina_studio_scene_v4'
+const key = 'orbit_studio_scene_v4'
+const legacyV4Key = 'lumina_studio_scene_v4'
+const legacyV3Key = 'lumina_studio_scene_v3'
 export const saved = ref(true)
 export const draftCorrupt = ref(false)
 let blocked = false
@@ -32,15 +34,16 @@ let firstVisit = false
 function load(): Project {
   try {
     const raw = localStorage.getItem(key),
-      old = localStorage.getItem('lumina_studio_scene_v3')
-    if (!raw && !old) {
+      prevV4 = localStorage.getItem(legacyV4Key),
+      old = localStorage.getItem(legacyV3Key)
+    if (!raw && !prevV4 && !old) {
       firstVisit = true
       return newProject()
     }
-    const data: Project = JSON.parse((raw || old)!)
+    const data: Project = JSON.parse((raw || prevV4 || old)!)
     if (!data.slides?.length || data.slides.some((s) => !Array.isArray(s.elements))) throw Error()
     data.activeIndex = Math.max(0, Math.min(data.activeIndex || 0, data.slides.length - 1))
-    if (!raw) {
+    if (!raw && !prevV4) {
       toast('已从旧版导入，原稿保留在本机')
       return migrate(data)
     }
@@ -195,7 +198,7 @@ export function exportProjectJson() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = (doc.value.title || 'Lumina').replace(/[\\/:*?"<>|]/g, '_') + '.lumina.json'
+  a.download = (doc.value.title || 'Orbit').replace(/[\\/:*?"<>|]/g, '_') + '.orbit.json'
   document.body.appendChild(a)
   a.click()
   a.remove()
@@ -216,16 +219,20 @@ export async function importProjectJson(file: File) {
     select()
     toast('已导入工程「' + (next.title || file.name) + '」')
   } catch {
-    toast('工程文件无法解析，请确认是 Lumina JSON 备份')
+    toast('工程文件无法解析，请确认是 Orbit Studio JSON 备份')
   }
 }
 export function exportCorruptDraft() {
-  const raw = localStorage.getItem(key) || localStorage.getItem('lumina_studio_scene_v3') || ''
+  const raw =
+    localStorage.getItem(key) ||
+    localStorage.getItem(legacyV4Key) ||
+    localStorage.getItem(legacyV3Key) ||
+    ''
   const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = 'lumina-corrupt-draft-' + Date.now() + '.txt'
+  a.download = 'orbit-corrupt-draft-' + Date.now() + '.txt'
   document.body.appendChild(a)
   a.click()
   a.remove()

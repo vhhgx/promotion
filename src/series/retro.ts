@@ -34,7 +34,7 @@ function desktop(i: number, name: string, a: string, b: string, content: Item[])
       [
         rect('菜单底', 0, 0, 1200, 108, white),
         rect('菜单边', 0, 101, 1200, 7, ink),
-        text('菜单', '◆   Lumina     File     Edit     View', 61, 26, 935, 37, ink, 700, {
+        text('菜单', '◆   Koi Mail   File     Edit     View', 61, 26, 935, 37, ink, 700, {
           fontFamily: mono,
         }),
         folio(i, ink, 33, 895, 244),
@@ -47,7 +47,7 @@ function desktop(i: number, name: string, a: string, b: string, content: Item[])
     text('主标题', a, 69, 208, 1080, 114, ink, 900, { letterSpacing: -4 }),
     text('主标题 · 强调', b, 70, 351, 1080, 113, blue, 900, { letterSpacing: -4 }),
     ...content,
-    text('项目', 'LUMINA   /   DEV LOG', 70, 1473, 725, 34, ink, 700, { fontFamily: mono }),
+    text('项目', 'KOI MAIL   /   DEV LOG', 70, 1473, 725, 34, ink, 700, { fontFamily: mono }),
     text('栏目', name, 747, 1455, 377, 36, white, 700, {
       ...centered,
       paddingY: 13,
@@ -75,7 +75,7 @@ export function retroSet() {
         1040,
         582,
         [
-          text('目录', '~/lumina-mail', 136, 776, 914, 44, '#a5baff', 500, { fontFamily: mono }),
+          text('目录', '~/koi-mail', 136, 776, 914, 44, '#a5baff', 500, { fontFamily: mono }),
           text('启动命令', '$ docker compose up -d', 136, 886, 910, 56, white, 700, { fontFamily: mono }),
           text('状态', '[+] Running   1/1', 136, 1035, 906, 46, '#a4fa9b', 600, { fontFamily: mono }),
         ],

@@ -229,9 +229,18 @@ onUnmounted(() => {
     <div class="brand">
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
         <rect width="34" height="34" rx="10" fill="#5447ec" />
-        <path d="M8 7H15V20H27L22 27H8Z" fill="#fff" />
-        <path d="M22 6L23.6 10.4L28 12L23.6 13.6L22 18L20.4 13.6L16 12L20.4 10.4Z" fill="#d7ff85" /></svg
-      ><span>Lumina <b>Studio</b></span>
+        <circle cx="17" cy="17" r="6.8" stroke="#fff" stroke-width="2.7" />
+        <ellipse
+          cx="17"
+          cy="17"
+          rx="12.2"
+          ry="4.8"
+          transform="rotate(-26 17 17)"
+          stroke="#d7ff85"
+          stroke-width="2.1"
+        />
+        <circle cx="25.5" cy="10.2" r="2.1" fill="#d7ff85" /></svg
+      ><span>Orbit <b>Studio</b></span>
     </div>
     <div class="divider" />
     <button

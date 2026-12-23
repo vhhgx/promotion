@@ -230,7 +230,7 @@ function auroraCardCover() {
             rotate: -8,
           }),
           rect('名签底', 632, 542, 134, 46, '#3988ff', { radius: 14, shadow: 'float' }),
-          text('名签字', 'Lumina', 632, 552, 134, 24, white, 700, centered),
+          text('名签字', 'Koi Mail', 632, 552, 134, 24, white, 700, centered),
         ],
         572,
         490,
@@ -325,14 +325,14 @@ function warmToastCover() {
         '品牌与版本',
         [
           rect('图标底', 86, 104, 62, 62, white, { radius: 16 }),
-          text('图标字', 'L', 86, 112, 62, 36, '#1a1613', 900, centered),
-          text('品牌名', 'Lumina', 166, 112, 200, 40, white, 800, { letterSpacing: -1 }),
-          rect('版本底', 332, 118, 112, 38, '#26211e', {
+          text('图标字', 'K', 86, 112, 62, 36, '#1a1613', 900, centered),
+          text('品牌名', 'Koi Mail', 166, 112, 220, 40, white, 800, { letterSpacing: -1 }),
+          rect('版本底', 352, 118, 112, 38, '#26211e', {
             radius: 19,
             borderWidth: 1.5,
             borderColor: '#453932',
           }),
-          text('版本号', 'v1.4.0', 332, 124, 112, 20, muted, 600, { fontFamily: mono, ...centered }),
+          text('版本号', 'v1.4.0', 352, 124, 112, 20, muted, 600, { fontFamily: mono, ...centered }),
         ],
         86,
         104,

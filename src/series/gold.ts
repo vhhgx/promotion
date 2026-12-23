@@ -17,7 +17,7 @@ function spread(i: number, name: string, content: Item[]) {
       '刊头',
       [
         rect('方标', 84, 88, 28, 28, gold),
-        text('品牌名称', 'Lumina Mail', 135, 71, 500, 46, paper, 600),
+        text('品牌名称', 'Koi Mail', 135, 71, 500, 46, paper, 600),
         text('栏目', name, 667, 82, 448, 31, gray, 500, right),
         line(84, 171, 1032, 2, rule),
       ],
@@ -155,7 +155,7 @@ export function goldSet() {
       picture(84, 254, 1032, 624, true, { radius: 8 }),
       label('GET STARTED', 983),
       title('从一个账号开始。', 1066, 102),
-      body('部署 Lumina Mail，接入最常用的邮箱。', 1263),
+      body('部署 Koi Mail，接入最常用的邮箱。', 1263),
     ]),
   ]
 }

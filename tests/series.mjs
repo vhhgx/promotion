@@ -3,7 +3,7 @@ import { sets } from '../src/catalog.ts'
 import { flat } from '../src/model.ts'
 
 export async function checkSeries(page) {
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.lumina_studio_scene_v4))
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.orbit_studio_scene_v4))
   const original = await saved()
   assert.deepEqual(
     original.slides.map((s) => s.name),
