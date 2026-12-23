@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type CSSProperties } from 'vue'
 import { fontCss } from '../fontFamilies'
+import { lucideComponent } from '../lucideIcons'
 import { SHADOW_PRESETS } from '../templates'
 import { pageText } from '../model'
 import type { Item, Highlight } from '../types'
@@ -203,6 +204,12 @@ const lines = computed(() =>
       />
       <path v-if="n.kind === 'arrow'" d="M160 110 L196 112 L192 74" />
     </svg>
+    <component
+      v-else-if="n.kind === 'icon' && lucideComponent(n.icon)"
+      :is="lucideComponent(n.icon)"
+      :stroke-width="n.strokeWidth || 1.9"
+      style="display: block; width: 100%; height: 100%"
+    />
     <svg
       v-else-if="n.kind === 'icon'"
       width="100%"

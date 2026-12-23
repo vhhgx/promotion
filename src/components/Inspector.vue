@@ -16,9 +16,23 @@ import {
   Code,
   LockKeyhole,
   Grid2x2,
+  ChevronDown,
 } from '@lucide/vue'
-import { selection, select, slide, slides, index, item as n, locked, drawer, add, compact } from '../store'
+import {
+  selection,
+  select,
+  slide,
+  slides,
+  index,
+  item as n,
+  locked,
+  drawer,
+  add,
+  compact,
+  openIconPicker,
+} from '../store'
 import { flat, fresh, pageText } from '../model'
+import { iconLabel, isLucideIcon, lucideComponent } from '../lucideIcons'
 import FontPicker from './FontPicker.vue'
 import { SHADOW_PRESETS } from '../templates'
 import type { Item } from '../types'
@@ -54,7 +68,6 @@ const effects = [
   ['mark', '荧光笔'],
   ['circle', '圈注'],
 ]
-const iconNames: Record<string, string> = { mail: '信封', check: '对勾', cursor: '鼠标', rays: '装饰线' }
 const typed = computed(() => n.value?.type === 'text' || n.value?.type === 'code')
 const line = computed(() => ['arrow', 'brush', 'line'].includes(n.value?.kind || ''))
 function toggleAuto(i: Item) {
@@ -358,11 +371,25 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
             </select>
           </EffectRow>
           <div class="section" v-if="line || n.kind === 'icon' || n.kind === 'toggle'">
-            <label v-if="n.kind === 'icon'" class="field"
-              >图标<select v-model="n.icon">
-                <option v-for="(label, key) of iconNames" :value="key">{{ label }}</option>
-              </select></label
-            >
+            <div v-if="n.kind === 'icon'" class="field">
+              图标
+              <button
+                class="font-trigger icon-trigger"
+                aria-label="更换图标"
+                @click="openIconPicker(n)"
+              >
+                <span class="icon-trigger-label">
+                  <component
+                    v-if="lucideComponent(n.icon)"
+                    :is="lucideComponent(n.icon)"
+                    :size="16"
+                    :stroke-width="n.strokeWidth || 1.9"
+                  />
+                  <span>{{ iconLabel(n.icon) }}</span>
+                </span>
+                <ChevronDown />
+              </button>
+            </div>
             <template v-if="n.kind === 'toggle'"
               ><label class="check"><input type="checkbox" v-model="n.on" />开关开启</label
               ><Num label="滑块边距" v-model="n.knobPad" :min="0" /><Paint
@@ -370,6 +397,41 @@ const weights = ['细体', '常规', '中等', '半粗', '粗体', '特粗', '�
                 v-model="n.knobColor"
             /></template>
             <Paint v-else :label="line ? '线条颜色' : '图标颜色'" v-model="n.color" />
+            <div class="swatches" v-if="n.kind === 'icon'">
+              <button
+                v-for="color in ['#141d43', '#ffffff', '#304ffe', '#9054fa', '#ef4c74', '#f97316', '#10a58b']"
+                :key="color"
+                :style="{ background: color }"
+                :class="{ on: n.color?.toLowerCase() === color }"
+                :title="color"
+                @click="n.color = color"
+              />
+            </div>
+            <div class="fields" v-if="n.kind === 'icon' && isLucideIcon(n.icon)">
+              <Num
+                label="线条粗细"
+                prefix="线宽"
+                :min="0.5"
+                :max="4"
+                :step="0.2"
+                :fallback="1.9"
+                v-model="n.strokeWidth"
+              />
+              <Num
+                label="内边距"
+                prefix="留白"
+                unit="px"
+                :min="0"
+                :model-value="n.paddingX || 0"
+                @update:model-value="
+                  (v) => {
+                    if (!n) return
+                    n.paddingX = v ?? 0
+                    n.paddingY = v ?? 0
+                  }
+                "
+              />
+            </div>
             <div class="fields" v-if="line && n.kind !== 'line'">
               <Num label="线条粗细" :min="0" v-model="n.strokeWidth" /><Num
                 label="弯曲控制点"

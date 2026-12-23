@@ -3,12 +3,14 @@ import Library from './components/Library.vue'
 import Film from './components/Film.vue'
 import Gallery from './components/Gallery.vue'
 import AssetPicker from './components/AssetPicker.vue'
+import IconPicker from './components/IconPicker.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import {
   Layers,
   MousePointer2,
   ImagePlus,
   Shapes,
+  Sparkles,
   Type,
   Keyboard,
   LayoutGrid,
@@ -29,6 +31,8 @@ import {
 import {
   library,
   assetPicker,
+  iconPicker,
+  openIconPicker,
   reload,
   addKind,
   doc,
@@ -114,7 +118,7 @@ const elements = [
   ['sticker-mail', '邮件贴纸'],
 ]
 function key(e: KeyboardEvent) {
-  if (library.value || assetPicker.value || mode.value !== 'editor') return
+  if (library.value || assetPicker.value || iconPicker.value || mode.value !== 'editor') return
   if (e.key === 'Escape' && tools.value) {
     tools.value = false
     return
@@ -300,8 +304,29 @@ onUnmounted(() => {
         >
           <ImagePlus />
         </button>
+        <button
+          title="插入 Lucide 图标"
+          @click="
+            () => {
+              tools = false
+              openIconPicker()
+            }
+          "
+        >
+          <Sparkles />
+        </button>
         <button title="添加元素" @click="tools = !tools"><Shapes /><ChevronDown class="small" /></button>
         <div class="popup add-menu" v-if="tools">
+          <button
+            @click="
+              () => {
+                tools = false
+                openIconPicker()
+              }
+            "
+          >
+            Lucide 图标
+          </button>
           <button
             v-for="[k, v] in elements"
             @click="
@@ -393,6 +418,7 @@ onUnmounted(() => {
   <Gallery v-else />
   <Library v-if="library" />
   <AssetPicker v-if="assetPicker" />
+  <IconPicker v-if="iconPicker" />
   <div class="overlay" v-if="preview" @click.self="preview = false">
     <button class="close" @click="preview = false"><X /></button
     ><button :disabled="index === 0" @click="go(index - 1)"><ChevronLeft /></button>

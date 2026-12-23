@@ -15,7 +15,7 @@ import {
 import { paletteAt, withBackground, type BackgroundPreset } from './background'
 import { newProject } from './catalog'
 import { fitTransferredText } from './fit'
-import { uid, mkImage, makeNew, BG_PRESETS } from './templates'
+import { uid, mkGraphic, mkImage, makeNew, BG_PRESETS } from './templates'
 
 export const message = ref('')
 let timer: number
@@ -83,6 +83,8 @@ export function applyBackground(preset: BackgroundPreset) {
 }
 export const library = ref(false),
   assetPicker = ref(false),
+  iconPicker = ref(false),
+  iconTarget = shallowRef<Item>(),
   backgroundTarget = shallowRef<Project['slides'][number]>(),
   drawer = ref(''),
   mode = ref('editor'),
@@ -333,6 +335,43 @@ export function pickBackground() {
 watch(assetPicker, (open) => {
   if (!open) backgroundTarget.value = undefined
 })
+watch(iconPicker, (open) => {
+  if (!open) iconTarget.value = undefined
+})
+export function openIconPicker(target?: Item) {
+  iconTarget.value = target
+  iconPicker.value = true
+  drawer.value = ''
+}
+export function useIcon(iconId: string, label?: string) {
+  const target = iconTarget.value
+  iconPicker.value = false
+  if (target && !locked(target)) {
+    target.icon = iconId
+    if (!target.strokeWidth && iconId.startsWith('lucide:')) target.strokeWidth = 1.9
+    if (label && !target.displayName) target.name = label
+    toast('已更换图标')
+    return
+  }
+  const preset = BG_PRESETS.find((p) => p.css === slide.value.background)
+  const color = preset && syncTextColors.value ? paletteAt(preset, 800).accent : '#304ffe'
+  const n = mkGraphic({
+    kind: 'icon',
+    icon: iconId,
+    name: label || '图标',
+    x: 546,
+    y: 746,
+    w: 108,
+    h: 108,
+    color,
+    bgColor: 'transparent',
+    borderWidth: 0,
+    radius: 0,
+    strokeWidth: 1.9,
+  })
+  add(n)
+  toast('已添加图标「' + (label || iconId) + '」')
+}
 export function useImage(a: Asset, background = backgroundTarget.value) {
   assetPicker.value = false
   if (background) {
