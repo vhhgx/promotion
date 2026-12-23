@@ -33,7 +33,7 @@ node server.mjs
 - 工程自动保存在当前浏览器、当前站点的 localStorage 中（键名 `orbit_studio_scene_v4`），并兼容读取旧键 `lumina_studio_scene_v4` 与 `lumina_studio_scene_v3`。顶部导出菜单支持导入/导出 `.orbit.json` 工程备份。
 - 上传在 `assets/uploads/`，导出在 `output/exports/`。成品 PNG 不包含可编辑图层。
 - `src/templates.ts` 定义 26 个基础版式。`src/series/` 下每个系列单独编排，`common.ts` 提供文字、图形、图片和组合等基础元素。`src/catalog.ts` 注册模板并处理风格切换。`src/model.ts` 拆分组合并迁移旧数据。`src/store.ts` 管理选区、工程和历史。`src/components/Scene.vue` 与 `Layer.vue` 由画布、缩略图、预览和导出共用。
-- `studio/` 是 Vite 构建输出，下一次构建会重新生成。改动源码请在 `src/` 中进行。`render.mjs` 仍用于旧版静态 HTML 样稿。
+- `studio/` 是 Vite 构建输出，下一次构建会重新生成。改动源码请在 `src/` 中进行。
 
 ```bash
 npm ci

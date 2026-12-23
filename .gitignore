@@ -4,7 +4,8 @@ node_modules/
 *.zip
 output/exports/
 assets/uploads/
+references/
 /[0-9][0-9]-*.png
-/成套模板对照.html
 studio/preview.html
 studio/series-review.html
+references/
