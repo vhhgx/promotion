@@ -44,10 +44,10 @@
 - **自由组合与自动布局**：支持嵌套图层组合、`free / row / column` 自动布局、九宫格内容对齐、穿透选子图层（`Ctrl/⌘ + 单击`）与 `Shift` 等比缩放。
 - **顺手的编辑细节**：纯文字紧贴字形选框、双击原位改字与图片拖拽裁剪（支持放大聚焦局部功能/细节）、`Shift` 锁轴移动、`Alt` 拖拽复制、智能磁吸参考线、`Esc` 取消拖拽。
 - **底部多页缩略图栏**：支持鼠标拖拽排序（带悬浮卡片预览与落点指示线）、双击行内改名、右键快捷菜单（重命名、复制、插入空白页、移到首页、存为我的模板、两段式防误删确认），点击 `+` 号直达模板中心插新页。
-- **60 步撤销 / 重做与工程备份**：编辑实时自动保存至本机，连续输入与方向键微调自动合并撤销步数；支持 `.orbit.json` 一键导出备份与跨机导入。
+- **60 步撤销 / 重做与工程备份**：编辑实时自动保存至本机，连续输入与方向键微调自动合并撤销步数；支持 `.orbit.json` 一键导出备份与跨机导入，也支持自包含工程包 `.orbit`（ZIP：`project.json` + `assets/` 素材 + `manifest.json`，换机器/单发文件不缺图），以及导入后「恢复上一个工程」。
 
 ### 2. 模板中心与一键换肤（`Ctrl / ⌘ + K`）
-- **8 套多页主题系列**（每套 5 页完整叙事节奏）+ **56 张精选去重单页模板**（22 张高点击率封面 + 34 张通用内页，覆盖目录、图文、步骤、清单、对比、数据、观点、问答、收尾 9 大高频内容形态）。
+- **10 套多页主题系列**（每套 5 页完整叙事节奏，含去 Koi 化的中性样板「山雀书店 · 2026 年度小报」「FlowNote · 新品发布」）+ **56 张精选去重单页模板**（22 张高点击率封面 + 34 张通用内页，覆盖目录、图文、步骤、清单、对比、数据、观点、问答、收尾 9 大高频内容形态）。
 - **三种套用模式**：
   - `完整模板`：快速载入整套或单页的完整版式与排版示范。
   - `只换风格`：保留你写好的文案、配图和版面结构，一键切换全套配色与字体，轻松实现同一内容多风格 A/B 测图。
@@ -105,15 +105,34 @@ npm run dev
 | `npm run check` | 仅执行 `vue-tsc --noEmit` 类型检查 |
 | `npm test` | 运行数据模型、自动页码与背景配色单元测试 |
 | `npm run test:browser` | 运行 Playwright 浏览器端到端回归测试 |
+| `npm run templates:export` | 从 `src/catalog.ts` 生成 `resources/templates.json` 模板包（构建前自动执行） |
+
+### 桌面版与本地 MCP（macOS）
+
+桌面版把 Orbit Studio 打包为双击即用的 `Orbit Studio.app`：内置 Go 重写的本地 API 与渲染核心，
+并在应用运行期间于 `http://127.0.0.1:38456/mcp` 提供本地 MCP 服务（Streamable HTTP，随应用启动和退出，
+不常驻后台；端口被占用时顺延 38457–38466，实际地址见
+`~/Library/Application Support/Orbit Studio/mcp.json`）。
+
+- 构建与打包、代码结构、数据位置见 [DESKTOP.md](DESKTOP.md)。
+- AI 使用约定与客户端配置见 [skills/orbit-studio/SKILL.md](skills/orbit-studio/SKILL.md)（已安装到
+  `~/.agents/skills/orbit-studio/`，并在 `~/.claude/skills/` 建了软链）。
+- MCP 工具：`list_templates` / `get_template` / `fill_template` / `patch_draft` /
+  `render_draft` / `save_result` / `open_in_editor` / `export_project` / `import_image`，
+  支持选模板、填槽位、渲染预览与诊断、迭代微调并把定稿写入作品库，也能把草稿完整载入
+  编辑器继续改字/换图（`open_in_editor`）或导出可再次编辑的自包含 `.orbit` 工程文件
+  （`export_project`，编辑器「导出 → 导入工程」可重新导入）。
+- 工程包 `.orbit` 格式、MCP 新工具与数据位置详见 [DESKTOP.md](DESKTOP.md)。
+- 三个候选示例与对比图见 [demo/](demo/)。
 
 ---
 
 ## 🎨 模板体系
 
-### 8 套多页主题系列（每套 5 页）
+### 10 套多页主题系列（每套 5 页）
 
 <p align="center">
-  <img src="docs/templates-sets.jpg" alt="模板中心 · 8 套多页主题系列" width="100%" />
+  <img src="docs/templates-sets.jpg" alt="模板中心 · 10 套多页主题系列" width="100%" />
 </p>
 
 | 系列名称 | 常见内容类型 | 视觉氛围 |
@@ -126,6 +145,8 @@ npm run dev
 | **蜜桃奶油** | 职场沟通 / 写作模板 / 温柔治愈系干货 | 暖桃奶油渐变 + 信纸卡片 + 雅致排版 |
 | **瑞士网格** | 步骤手册 / 核对清单 / 强逻辑攻略 | 瑞士平面粗框线 + 钴蓝高对比编号 |
 | **极光蓝紫** | 场景叙事 / 时间轴复盘 / 沉浸式种草 | 蓝紫极光氛围 + 悬浮玻璃卡 + 底部进度条 |
+| **山雀书店 · 2026 年度小报** | 年度回顾 / 书店与品牌年报 / 活动总结 | 森林墨绿 + 暖纸奶油 + 衬线标题，中性书店插画与数据卡 |
+| **FlowNote · 新品发布** | 新品发布 / 工具介绍 / 功能与上手教程 | 浅蓝薄荷底 + Bento 色块，中性产品示意图与三步流程 |
 
 ### 56 张精选单页模板
 
@@ -192,6 +213,7 @@ orbit-studio/
 ├── src/
 │   ├── App.vue              # 顶栏工具条、快捷键调度与导出 / 工程备份菜单
 │   ├── store.ts             # 工程状态、选区、60 步历史栈、导入导出与自动持久化
+│   ├── projectFile.ts       # .orbit 自包含工程包纯函数（fflate 打包/解包、素材路径重写）
 │   ├── model.ts             # 图层组合模型、旧稿迁移、换版内容匹配与自动页码引擎
 │   ├── background.ts        # 19 款背景预设与深浅文字智能配色算法
 │   ├── fit.ts               # 换版文字防溢出自适应缩字
@@ -199,11 +221,11 @@ orbit-studio/
 │   ├── fontFamilies.ts      # 内置字体与本机字体发现
 │   ├── lucideIcons.ts       # 119 款精选 Lucide 矢量图标库与中英文检索
 │   ├── localTemplates.ts    # 本地收藏与「我的模板」存储
-│   ├── catalog.ts           # 8 套多页系列与 56 张单页模板目录与换肤编排
+│   ├── catalog.ts           # 10 套多页系列与 56 张单页模板目录与换肤编排
 │   ├── templates.ts         # 基础元素工厂与经典版式定义
 │   ├── singlePages.ts       # 10 张通用高质感单页内页模板
 │   ├── refCovers.ts         # 3 张现代风格参考封面模板
-│   ├── series/              # 8 套主题多页系列（blue / gold / notes / bento / retro / peach / swiss / aurora）
+│   ├── series/              # 10 套主题多页系列（blue / gold / notes / bento / retro / peach / swiss / aurora / shangque / flownote）
 │   └── components/          # Canvas / Film / Inspector / Library / IconPicker / FontPicker / Gallery 等界面组件
 ├── assets/
 │   └── fonts/               # 内置免费可商用字体（阿里巴巴普惠体 3.0、JetBrains Mono）
@@ -219,7 +241,7 @@ orbit-studio/
 
 - **100% 本地运行**：草稿、上传的配图与导出的成图全部留在你自己的硬盘与浏览器中，不经过任何第三方云端。
 - **本机接口防护**：`server.mjs` 默认仅监听 `127.0.0.1:3456`，并对渲染、上传、删除、字体枚举等接口统一执行本地回环与同站校验（拦截跨站请求与非 JSON POST），渲染进程具备串行队列与超时保护。
-- **防丢与备份**：草稿自动保存在浏览器 `localStorage`（`orbit_studio_scene_v4`），如检测草稿损坏会自动暂停覆盖并提供恢复下载；建议重要长帖随时通过右上角「导出 → 备份工程（JSON）」保存 `.orbit.json` 文件。
+- **防丢与备份**：草稿自动保存在浏览器 `localStorage`（`orbit_studio_scene_v4`），如检测草稿损坏会自动暂停覆盖并提供恢复下载；建议重要长帖随时通过右上角「导出 → 备份工程（JSON）」保存 `.orbit.json` 文件，或「导出工程文件 (.orbit)」保存带素材的自包含工程包；导入/打开新工程前旧工程会自动备份到本机恢复键，可从「导出 → 恢复上一个工程」找回。
 - **关于本机字体**：使用本机系统字体时工程仅记录字体名称；若将工程 JSON 拷贝到另一台电脑打开，需目标机器也安装对应字体，否则自动回退为内置阿里巴巴普惠体 3.0。
 
 ---
@@ -231,7 +253,7 @@ orbit-studio/
 npm test
 
 # 端到端浏览器测试（需先 npm run build）
-# 覆盖：字体检索、背景悬停与撤销、画布拖拽与复制、全部 8 套 40 页 + 56 单页防溢出检查、移动端触控及 PNG/ZIP 导出
+# 覆盖：字体检索、背景悬停与撤销、画布拖拽与复制、全部 10 套 50 页 + 56 单页防溢出检查、移动端触控及 PNG/ZIP 导出
 npm run test:browser
 ```
 

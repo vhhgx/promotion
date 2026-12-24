@@ -1,0 +1,212 @@
+{
+  "url": "http://127.0.0.1:38456/mcp",
+  "generatedAt": "2026-12-23T13:52:02.278Z",
+  "candidates": [
+    {
+      "slug": "candidate-1",
+      "title": "候选 1 · 蓝调手册",
+      "templateId": "set-blue",
+      "templateName": "蓝调手册",
+      "sessionId": "draft_4ec075d105e9d47a",
+      "pages": [
+        1,
+        3
+      ],
+      "styleNote": "清爽蓝白 + 深蓝大标题，干净利落的教程感，适合步骤型干货。",
+      "review": "首轮预览里底部命令胶囊折成两行；收敛为一行并微调字号，标题与三步层级保持清晰。",
+      "round1": [
+        {
+          "page": 1,
+          "name": "封面",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "page": 3,
+          "name": "添加邮箱",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "round2": [
+        {
+          "page": 1,
+          "name": "封面",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "page": 3,
+          "name": "添加邮箱",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "saved": [
+        {
+          "page": 1,
+          "filename": "候选1-蓝调手册-封面-20261223135208.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选1-蓝调手册-封面-20261223135208.png",
+          "sizeKB": 1044,
+          "title": "候选1-蓝调手册-封面-20261223135208",
+          "url": "/output/exports/%E5%80%99%E9%80%891-%E8%93%9D%E8%B0%83%E6%89%8B%E5%86%8C-%E5%B0%81%E9%9D%A2-20261223135208.png",
+          "demoPath": "demo/candidate-1/cover.png"
+        },
+        {
+          "page": 3,
+          "filename": "候选1-蓝调手册-三步出图-20261223135208.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选1-蓝调手册-三步出图-20261223135208.png",
+          "sizeKB": 671,
+          "title": "候选1-蓝调手册-三步出图-20261223135208",
+          "url": "/output/exports/%E5%80%99%E9%80%891-%E8%93%9D%E8%B0%83%E6%89%8B%E5%86%8C-%E4%B8%89%E6%AD%A5%E5%87%BA%E5%9B%BE-20261223135208.png",
+          "demoPath": "demo/candidate-1/workflow.png"
+        }
+      ]
+    },
+    {
+      "slug": "candidate-2",
+      "title": "候选 2 · 黑金典藏",
+      "templateId": "set-v8-obsidian-gold",
+      "templateName": "黑金典藏",
+      "sessionId": "draft_f22dca800d4f75dc",
+      "pages": [
+        1,
+        2
+      ],
+      "styleNote": "黑底香槟金 + 杂志式刊头，暗色高定、克制有质感，适合作品或品牌发布。",
+      "review": "首轮已干净；二轮把「海报」「Skill」用香槟金高亮，让两页的视觉重音更明确。",
+      "round1": [
+        {
+          "page": 1,
+          "name": "私人邮箱",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "page": 2,
+          "name": "统一收件箱",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "round2": [
+        {
+          "page": 1,
+          "name": "私人邮箱",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "page": 2,
+          "name": "统一收件箱",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "saved": [
+        {
+          "page": 1,
+          "filename": "候选2-黑金典藏-封面-20261223135214.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选2-黑金典藏-封面-20261223135214.png",
+          "sizeKB": 890,
+          "title": "候选2-黑金典藏-封面-20261223135214",
+          "url": "/output/exports/%E5%80%99%E9%80%892-%E9%BB%91%E9%87%91%E5%85%B8%E8%97%8F-%E5%B0%81%E9%9D%A2-20261223135214.png",
+          "demoPath": "demo/candidate-2/cover.png"
+        },
+        {
+          "page": 2,
+          "filename": "候选2-黑金典藏-本地三件套-20261223135214.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选2-黑金典藏-本地三件套-20261223135214.png",
+          "sizeKB": 193,
+          "title": "候选2-黑金典藏-本地三件套-20261223135214",
+          "url": "/output/exports/%E5%80%99%E9%80%892-%E9%BB%91%E9%87%91%E5%85%B8%E8%97%8F-%E6%9C%AC%E5%9C%B0%E4%B8%89%E4%BB%B6%E5%A5%97-20261223135214.png",
+          "demoPath": "demo/candidate-2/kit.png"
+        }
+      ]
+    },
+    {
+      "slug": "candidate-3",
+      "title": "候选 3 · 极光蓝紫",
+      "templateId": "set-v7-glass-gradient",
+      "templateName": "极光蓝紫",
+      "sessionId": "draft_fe5578e2a68b7cda",
+      "pages": [
+        1,
+        2
+      ],
+      "styleNote": "蓝紫极光渐变 + 液态玻璃卡片，轻盈有氛围，适合新品发布与清单式流程。",
+      "review": "首轮诊断提示封面副标题换行溢出；二轮压缩副标题并把主标题放大到 150，主视觉更有冲击力。",
+      "round1": [
+        {
+          "page": 1,
+          "name": "产品介绍",
+          "ok": true,
+          "issues": [
+            {
+              "severity": "warning",
+              "type": "text_wrapped",
+              "itemId": "p1-e8",
+              "itemType": "text",
+              "name": "副标题",
+              "message": "副标题 换行后多出约 1 行，可能挤压或遮挡相邻元素",
+              "detail": {
+                "actualHeight": 124,
+                "defaultLines": 1,
+                "expectedHeight": 62.2
+              },
+              "slotIds": [
+                "p1-subtitle"
+              ]
+            }
+          ]
+        },
+        {
+          "page": 2,
+          "name": "每日简报",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "round2": [
+        {
+          "page": 1,
+          "name": "产品介绍",
+          "ok": true,
+          "issues": []
+        },
+        {
+          "page": 2,
+          "name": "每日简报",
+          "ok": true,
+          "issues": []
+        }
+      ],
+      "saved": [
+        {
+          "page": 1,
+          "filename": "候选3-极光蓝紫-封面-20261223135226.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选3-极光蓝紫-封面-20261223135226.png",
+          "sizeKB": 1127,
+          "title": "候选3-极光蓝紫-封面-20261223135226",
+          "url": "/output/exports/%E5%80%99%E9%80%893-%E6%9E%81%E5%85%89%E8%93%9D%E7%B4%AB-%E5%B0%81%E9%9D%A2-20261223135226.png",
+          "demoPath": "demo/candidate-3/cover.png"
+        },
+        {
+          "page": 2,
+          "filename": "候选3-极光蓝紫-出图流程-20261223135226.png",
+          "inGallery": true,
+          "path": "/Users/otto/Library/Application Support/Orbit Studio/exports/候选3-极光蓝紫-出图流程-20261223135226.png",
+          "sizeKB": 593,
+          "title": "候选3-极光蓝紫-出图流程-20261223135226",
+          "url": "/output/exports/%E5%80%99%E9%80%893-%E6%9E%81%E5%85%89%E8%93%9D%E7%B4%AB-%E5%87%BA%E5%9B%BE%E6%B5%81%E7%A8%8B-20261223135226.png",
+          "demoPath": "demo/candidate-3/workflow.png"
+        }
+      ]
+    }
+  ]
+}

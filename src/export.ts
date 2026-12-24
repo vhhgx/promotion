@@ -4,16 +4,9 @@ import Scene from './components/Scene.vue'
 import fonts from './fonts.css?raw'
 import { slides, index, api, toast, doc, reload } from './store'
 import { pad, clone } from './model'
+import { download } from './download'
 import type { Slide } from './types'
 export const busy = ref('')
-export function download(url: string, filename: string) {
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-}
 function html(slide: Slide, page: number, count: number) {
   const root = document.createElement('div')
   render(h(Scene, { slide, page, count }), root)
@@ -26,6 +19,16 @@ function html(slide: Slide, page: number, count: number) {
     markup +
     '</body></html>'
   )
+}
+// Local MCP bridge: the Go backend asks the main window for render-ready HTML
+// for a draft slide, reusing the same Scene + fonts pipeline as UI export.
+declare global {
+  interface Window {
+    __orbitRenderHTML?: (slide: Slide, page: number, count: number) => string
+  }
+}
+if (typeof window !== 'undefined') {
+  window.__orbitRenderHTML = (slide, page, count) => html(slide, page, count)
 }
 export async function exportPages(all: boolean) {
   if (busy.value) return
@@ -44,7 +47,7 @@ export async function exportPages(all: boolean) {
           filename: pad(i + 1) + '-' + s.name + '-' + Date.now().toString(36),
         }),
       })
-      if (!all) download(data.url, data.filename)
+      if (!all) await download(data.url, data.filename)
       else {
         const res = await fetch(data.url)
         if (!res.ok) throw Error('无法读取第 ' + (i + 1) + ' 页')
@@ -55,7 +58,7 @@ export async function exportPages(all: boolean) {
       const url = URL.createObjectURL(
         new Blob([new Uint8Array(zipSync(files, { level: 0 }))], { type: 'application/zip' }),
       )
-      download(url, (doc.value.title || 'Orbit') + '.zip')
+      await download(url, (doc.value.title || 'Orbit') + '.zip')
       setTimeout(() => URL.revokeObjectURL(url), 30000)
     }
     toast('已导出 ' + pages.length + ' 张 PNG，并收录到作品库')

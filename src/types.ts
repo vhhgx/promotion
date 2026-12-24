@@ -106,6 +106,7 @@ export interface Slide {
   stash?: Item[]
 }
 export interface Project {
+  formatVersion?: number
   slides: Slide[]
   activeIndex: number
   title: string

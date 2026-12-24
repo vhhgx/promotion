@@ -92,7 +92,7 @@ export function monoLabel(
 ) {
   return text(name, value, x, y, width, 30, color, 500, { fontFamily: mono, letterSpacing: 1, ...props })
 }
-export function mailBrand(x: number, y: number, c: string, accent: string) {
+export function mailBrand(x: number, y: number, c: string, accent: string, brand: string) {
   return group(
     '品牌',
     [
@@ -102,7 +102,7 @@ export function mailBrand(x: number, y: number, c: string, accent: string) {
           radius: 7,
         }),
       ),
-      text('品牌名称', 'Koi Mail', x + 85, y - 2, 375, 43, c, 800, { letterSpacing: -1.4 }),
+      text('品牌名称', brand, x + 85, y - 2, 375, 43, c, 800, { letterSpacing: -1.4 }),
     ],
     x,
     y,

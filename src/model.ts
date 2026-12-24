@@ -50,7 +50,7 @@ export function pageText(item: Item, p: number, count: number) {
   const text = item.text ?? ''
   return text
     .replace(/\d+\s*([/–])\s*\d+/, (_, sep) => pad(p) + (sep === '–' ? '–' : ' / ') + pad(count))
-    .replace(/((?:KOI|LUMINA) \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
+    .replace(/^([A-Z][A-Z ]* \/\/ )\d+$/, (_, prefix) => prefix + pad(p))
 }
 export const isCopy = (n: Item) => ['text', 'code', 'image'].includes(n.type) && !n.autoPage
 export const box = (props: Partial<Item>): Item => ({
@@ -280,7 +280,7 @@ export function expand(n: Item): Item {
     case 'rect':
       return { ...n, borderColor: n.borderColor ?? n.color }
     case 'text':
-      return { ...n, autoPage: /\b0[1-9]\s*[/–]\s*06\b|^(?:KOI|LUMINA) \/\/ 01$/.test(n.text || '') }
+      return { ...n, autoPage: /\b0[1-9]\s*[/–]\s*06\b|^[A-Z][A-Z ]{1,20} \/\/ 01$/.test(n.text || '') }
     default:
       return n
   }

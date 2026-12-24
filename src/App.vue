@@ -75,6 +75,10 @@ import {
   draftCorrupt,
   exportProjectJson,
   importProjectJson,
+  exportOrbitProject,
+  importProjectFile,
+  restoreProjectBackup,
+  projectBackupReady,
   exportCorruptDraft,
   resetCorruptDraft,
 } from './store'
@@ -210,12 +214,18 @@ function triggerImport() {
   exporting.value = false
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = '.json,application/json'
+  input.accept = '.orbit,.zip,.json,application/zip,application/json'
   input.onchange = () => {
     const file = input.files?.[0]
-    if (file) importProjectJson(file)
+    if (!file) return
+    if (/\.json$/i.test(file.name)) importProjectJson(file)
+    else importProjectFile(file)
   }
   input.click()
+}
+function projectLoaded() {
+  exporting.value = false
+  tools.value = false
 }
 onMounted(() => {
   reload()
@@ -223,11 +233,13 @@ onMounted(() => {
   window.addEventListener('keydown', key)
   window.addEventListener('resize', resize)
   window.addEventListener('pointerdown', close)
+  window.addEventListener('orbit:project-loaded', projectLoaded)
 })
 onUnmounted(() => {
   window.removeEventListener('keydown', key)
   window.removeEventListener('resize', resize)
   window.removeEventListener('pointerdown', close)
+  window.removeEventListener('orbit:project-loaded', projectLoaded)
 })
 </script>
 <template>
@@ -375,7 +387,7 @@ onUnmounted(() => {
         <button class="primary" :disabled="!!busy" @click="exporting = !exporting">
           <Download />{{ busy || '导出' }}<ChevronDown :size="14" />
         </button>
-        <div v-if="exporting" class="popup">
+        <div v-if="exporting" class="popup export-menu">
           <button @click="send(false)">导出本页 <small>PNG</small></button
           ><button @click="send(true)">导出整套 · {{ slides.length }} 页 <small>ZIP</small></button>
           <div class="menu-sep" />
@@ -389,7 +401,28 @@ onUnmounted(() => {
           >
             备份工程 <small>JSON</small>
           </button>
-          <button @click="triggerImport">导入工程 <small>JSON</small></button>
+          <button
+            @click="
+              () => {
+                exporting = false
+                exportOrbitProject()
+              }
+            "
+          >
+            导出工程文件 <small>.orbit</small>
+          </button>
+          <button @click="triggerImport">导入工程 <small>.orbit / .zip / .json</small></button>
+          <button
+            v-if="projectBackupReady"
+            @click="
+              () => {
+                exporting = false
+                restoreProjectBackup()
+              }
+            "
+          >
+            恢复上一个工程 <small>LOCAL</small>
+          </button>
         </div>
       </div>
     </template>
@@ -407,7 +440,11 @@ onUnmounted(() => {
     @dragover.prevent
     @drop.prevent="
       (e) => {
-        if (e.dataTransfer?.files[0]) upload(e.dataTransfer.files[0])
+        const file = e.dataTransfer?.files[0]
+        if (!file) return
+        if (/\.(orbit|zip|json)$/i.test(file.name) || ['application/zip', 'application/json'].includes(file.type))
+          importProjectFile(file)
+        else upload(file)
       }
     "
   >

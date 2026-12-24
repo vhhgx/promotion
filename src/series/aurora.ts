@@ -27,7 +27,7 @@ export const auroraPalette = { title: white, body: dim, accent: butter }
 
 function auroraPage(i: number, name: string, time: string, items: Item[]) {
   return page('v7-glass-gradient', name, sky, [
-    mailBrand(85, 84, white, white),
+    mailBrand(85, 84, white, white, 'Koi Mail'),
     monoLabel('页码', number(i), 805, 95, 310, white, { ...right, autoPage: true }),
     ...items,
     group(

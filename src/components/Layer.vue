@@ -114,6 +114,10 @@ const lines = computed(() =>
   <div
     v-if="!n.hidden"
     :data-id="n.id"
+    :data-type="n.type"
+    :data-name="n.name"
+    :data-role="n.role || ''"
+    :data-flow="parent && parent.layout !== 'free' && !n.floating ? '1' : ''"
     class="layer"
     :class="{ 'backdrop-node': n.role === 'backdrop' && n.locked }"
     :style="style"
